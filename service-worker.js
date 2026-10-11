@@ -2,7 +2,11 @@
 // CHAQUE modification d'un fichier listé dans FICHIERS. Sans ça, l'iPad déjà
 // installé continue de servir l'ancienne version indéfiniment, hors ligne
 // comme en ligne, et le kinésithérapeute ne verra jamais les corrections.
-var CACHE = "reactivite-v4";
+var CACHE = "reactivite-v5";
+// Tous les caches de cette application commencent ainsi. L'origine (romainfabian-alt.github.io) est partagée avec les
+// autres applications du cabinet (L'Oie Alpine, L'Oie Alpine à la maison), dont le stockage de cache est commun : on ne
+// supprime jamais que les anciens caches de celle-ci.
+var PREFIXE = "reactivite-";
 
 var FICHIERS = [
   "./",
@@ -36,10 +40,11 @@ self.addEventListener("install", function (e) {
 });
 
 self.addEventListener("activate", function (e) {
-  // Purge des anciennes versions, sinon une mise à jour laisserait cohabiter
-  // deux jeux de fichiers.
+  // Purge des anciennes versions de cette application, sinon une mise à jour
+  // laisserait cohabiter deux jeux de fichiers. Les caches des autres
+  // applications du cabinet (même origine) ne sont jamais touchés.
   e.waitUntil(caches.keys().then(function (noms) {
-    return Promise.all(noms.map(function (n) { return n === CACHE ? null : caches.delete(n); }));
+    return Promise.all(noms.map(function (n) { return n !== CACHE && n.indexOf(PREFIXE) === 0 ? caches.delete(n) : null; }));
   }).then(function () { return self.clients.claim(); }));
 });
 
