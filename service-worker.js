@@ -2,7 +2,7 @@
 // CHAQUE modification d'un fichier listé dans FICHIERS. Sans ça, l'iPad déjà
 // installé continue de servir l'ancienne version indéfiniment, hors ligne
 // comme en ligne, et le kinésithérapeute ne verra jamais les corrections.
-var CACHE = "reactivite-v7";
+var CACHE = "reactivite-v8";
 // Tous les caches de cette application commencent ainsi. L'origine (romainfabian-alt.github.io) est partagée avec les
 // autres applications du cabinet (L'Oie Alpine, L'Oie Alpine à la maison), dont le stockage de cache est commun : on ne
 // supprime jamais que les anciens caches de celle-ci.
@@ -24,6 +24,21 @@ var FICHIERS = [
   "./assets/polices/InterTight-ExtraBold.ttf",
   "./assets/polices/OFL-Inter.txt",
   "./assets/polices/OFL-InterTight.txt",
+  "./assets/voix/avant.wav",
+  "./assets/voix/avant-droite.wav",
+  "./assets/voix/droite.wav",
+  "./assets/voix/arriere-droite.wav",
+  "./assets/voix/arriere.wav",
+  "./assets/voix/arriere-gauche.wav",
+  "./assets/voix/gauche.wav",
+  "./assets/voix/avant-gauche.wav",
+  "./assets/voix/rouge.wav",
+  "./assets/voix/vert.wav",
+  "./assets/voix/bleu.wav",
+  "./assets/voix/jaune.wav",
+  "./assets/voix/orange.wav",
+  "./assets/voix/blanc.wav",
+  "./assets/voix/stop.wav",
   "./src/modele.js",
   "./src/aleatoire.js",
   "./src/generateur.js",

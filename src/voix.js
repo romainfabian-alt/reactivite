@@ -13,7 +13,7 @@
   // outils/decouper-voix.py ET ajoutés à FICHIERS dans service-worker.js
   // (sinon l'iPad hors ligne ne les aurait pas). Tant que c'est false, aucun
   // fichier n'est demandé.
-  var ENREGISTREE = false;
+  var ENREGISTREE = true;   // enregistrement de Romain du 26/11/2026
 
   var DOSSIER = "assets/voix/";
   var EXTENSION = ".wav";
