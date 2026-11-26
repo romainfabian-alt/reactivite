@@ -2,7 +2,7 @@
 // CHAQUE modification d'un fichier listé dans FICHIERS. Sans ça, l'iPad déjà
 // installé continue de servir l'ancienne version indéfiniment, hors ligne
 // comme en ligne, et le kinésithérapeute ne verra jamais les corrections.
-var CACHE = "reactivite-v9";
+var CACHE = "reactivite-v10";
 // Tous les caches de cette application commencent ainsi. L'origine (romainfabian-alt.github.io) est partagée avec les
 // autres applications du cabinet (L'Oie Alpine, L'Oie Alpine à la maison), dont le stockage de cache est commun : on ne
 // supprime jamais que les anciens caches de celle-ci.

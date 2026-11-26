@@ -27,6 +27,8 @@
       tuiles.push({ type: "inverser", couleur: e.conflit.inverser, mot: "Fais l'inverse", reponse: Modele.oppose("droite") });
     } else if (e.mode === "mixte" && e.regle === "distracteur") {
       titre = "Suis la flèche, ignore la couleur";
+    } else if (Modele.voixDiscordante(e)) {
+      titre = e.conflitVoix.suivre === "voix" ? "Suis la voix, pas l'écran" : "Suis l'écran, pas la voix";
     }
     if (e.stop && e.stop.actif) {
       tuiles.push({ type: "stop", couleur: e.stop.couleur, forme: e.stop.type, mot: "Ne bouge pas" });

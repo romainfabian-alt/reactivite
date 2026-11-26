@@ -240,7 +240,10 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .tuile-legende .carre.sombre { background: #0B0C0D; border: 2px solid #23272b; }
 .tuile-legende .mot { font-size: min(3.6vh, 4vw); font-weight: 700; text-align: center; line-height: 1.2; }
 .tuile-legende .reponse { width: 5vh; height: 5vh; display: flex; align-items: center; justify-content: center; }
+.legende-titre.seule { font-family: var(--titres); font-weight: 800; font-size: min(6vh, 6.5vw); letter-spacing: 0;
+  text-transform: none; color: var(--texte); line-height: 1.15; }
 .legende.compacte { margin-top: 3vh; gap: 1.5vh; }
+.legende.compacte .legende-titre.seule { font-size: min(4.2vh, 5vw); }
 .legende.compacte .carre { width: min(12vh, 15vw); height: min(12vh, 15vw); border-radius: 1.6vh; }
 .legende.compacte .mot { font-size: min(2.6vh, 3.4vw); }
 /* En portrait, un mot long (« Fais l'inverse », « Arrière gauche ») passe sur

@@ -76,6 +76,29 @@
         fin: { type: "duree", duree: 45, stimuli: 30 },
         series: 3, repos: 30, taille: 70, decompte: true,
         son: { bip: false, voix: true, audioSeul: true, signalReprise: true }
+      }),
+      // Ajoutés le 26/11/2026 : la voix dit une autre couleur (une autre
+      // direction) que l'écran, sauf une fois sur quatre ; le patient suit
+      // l'écran. 2 à 3 s entre deux stimuli : le conflit demande du temps.
+      base({
+        id: "livre-8", nom: "Couleurs — la voix dit une autre couleur",
+        mode: "couleurs",
+        couleurs: ["rouge", "vert", "bleu", "jaune"],
+        intervalle: { type: "aleatoire", valeur: 2500, min: 2000, max: 3000 },
+        fin: { type: "duree", duree: 40, stimuli: 30 },
+        series: 3, repos: 30, taille: 100, decompte: true,
+        son: { bip: false, voix: true, audioSeul: false, signalReprise: true },
+        conflitVoix: { actif: true, suivre: "ecran", accord: 25 }
+      }),
+      base({
+        id: "livre-9", nom: "Directions — la voix dit une autre direction",
+        mode: "directions",
+        directions: ["haut", "bas", "gauche", "droite"],
+        intervalle: { type: "aleatoire", valeur: 2500, min: 2000, max: 3000 },
+        fin: { type: "duree", duree: 40, stimuli: 30 },
+        series: 3, repos: 30, taille: 70, decompte: true,
+        son: { bip: false, voix: true, audioSeul: false, signalReprise: true },
+        conflitVoix: { actif: true, suivre: "ecran", accord: 25 }
       })
     ];
   }

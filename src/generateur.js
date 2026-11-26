@@ -58,6 +58,9 @@
     var stimuli = [], t = 0, index = 0;
     var precedenteDirection = null, precedenteCouleur = null, precedentStop = false;
     var limiteMs = e.fin.duree * 1000;
+    // Calculé une fois : sans conflit voix-écran, aucun tirage de plus, et la
+    // série reste exactement celle d'avant le 26/11/2026.
+    var discordante = Modele.voixDiscordante(e);
 
     while (true) {
       if (e.fin.type === "stimuli") { if (index >= e.fin.stimuli) break; }
@@ -101,11 +104,24 @@
         }
       }
 
-      stimuli.push({
+      var stimulus = {
         index: index, t: t,
         direction: direction, couleur: couleur,
         stop: stop, reponse: reponse
-      });
+      };
+
+      // Conflit voix-écran : ce que dit la voix (une clé de voix.js). Le plus
+      // souvent autre chose que l'écran, parfois la même chose (accord, en %),
+      // pour que le patient ne puisse jamais prévoir. Le stop se dit « stop ».
+      if (discordante) {
+        var montre = (e.mode === "directions") ? direction : couleur;
+        var liste = (e.mode === "directions") ? e.directions : e.couleurs;
+        if (stop) stimulus.annonce = "stop";
+        else stimulus.annonce = rng.chance(e.conflitVoix.accord) ? montre : tirerDifferent(rng, liste, montre);
+        if (!stop && e.mode === "directions" && e.conflitVoix.suivre === "voix") stimulus.reponse = stimulus.annonce;
+      }
+
+      stimuli.push(stimulus);
 
       t += intervalle(e, rng, index, t);
       index++;

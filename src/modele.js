@@ -45,8 +45,26 @@
       repos: 30,
       taille: 70,
       decompte: true,
-      son: { bip: false, voix: false, audioSeul: false, signalReprise: true }
+      son: { bip: false, voix: false, audioSeul: false, signalReprise: true },
+      conflitVoix: { actif: false, suivre: "ecran", accord: 25 }
     };
+  }
+
+  // Conflit voix-écran (26/11/2026) : la voix dit une autre direction (ou une
+  // autre couleur) que celle affichée ; le patient suit l'écran ou la voix, et
+  // la voix est d'accord avec l'écran une fois sur quatre, sur deux ou jamais.
+  // Seulement en mode directions ou couleurs : en mixte, l'écran porte déjà
+  // deux informations. Un exercice enregistré avant cette date n'a pas de
+  // champ conflitVoix : il vaut inactif, jamais une erreur (voir CLAUDE.md).
+  var SUIVRE_VOIX = ["ecran", "voix"];
+
+  function conflitVoixPossible(e) {
+    return e.mode === "directions" || e.mode === "couleurs";
+  }
+
+  function voixDiscordante(e) {
+    return !!(e.son && e.son.voix === true && e.son.audioSeul !== true && conflitVoixPossible(e) &&
+              estObjet(e.conflitVoix) && e.conflitVoix.actif === true);
   }
 
   var MODES = ["directions", "couleurs", "mixte"];
@@ -254,6 +272,19 @@
       });
     }
 
+    if (e.conflitVoix !== undefined) {
+      if (!estObjet(e.conflitVoix) || typeof e.conflitVoix.actif !== "boolean") {
+        erreurs.push("Les réglages du conflit voix-écran sont mal formés.");
+      } else if (e.conflitVoix.actif) {
+        if (SUIVRE_VOIX.indexOf(e.conflitVoix.suivre) === -1) {
+          erreurs.push("Conflit voix-écran : le patient suit soit l'écran, soit la voix.");
+        }
+        if (!(typeof e.conflitVoix.accord === "number" && e.conflitVoix.accord >= 0 && e.conflitVoix.accord <= 50)) {
+          erreurs.push("Conflit voix-écran : la part d'accord entre la voix et l'écran doit être comprise entre 0 et 50 %.");
+        }
+      }
+    }
+
     if (!e.affichage || typeof e.affichage !== "object") {
       erreurs.push("Les réglages d'affichage ne sont pas renseignés.");
     } else {
@@ -309,6 +340,7 @@
     var stop = e.stop && e.stop.actif;
     if (stop) mode += " + stop";
     if (e.son && e.son.voix && e.son.audioSeul) mode += " · à la voix";
+    if (voixDiscordante(e)) mode += e.conflitVoix.suivre === "voix" ? " · écran piège" : " · voix piège";
 
     var contenu = [];
     if (utiliseDirections(e)) contenu.push(e.directions.length + " directions");
@@ -330,7 +362,8 @@
     ANGLES: ANGLES, DIRECTIONS: DIRECTIONS,
     COULEURS: COULEURS, NOMS_COULEURS: NOMS_COULEURS,
     oppose: oppose, defaut: defaut, valider: valider, resume: resume, carte: carte,
-    utiliseDirections: utiliseDirections, utiliseCouleurs: utiliseCouleurs
+    utiliseDirections: utiliseDirections, utiliseCouleurs: utiliseCouleurs,
+    conflitVoixPossible: conflitVoixPossible, voixDiscordante: voixDiscordante
   };
   if (typeof module !== "undefined" && module.exports) module.exports = Modele;
   else global.Modele = Modele;

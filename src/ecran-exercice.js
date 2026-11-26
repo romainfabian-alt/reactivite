@@ -26,7 +26,9 @@
       return '<div class="tuile-legende">' + carre + '<div class="mot">' + t.mot + "</div>" + dessous + "</div>";
     }).join("");
     return '<div class="legende' + (compacte ? " compacte" : "") + '">' +
-      (legende.titre ? '<div class="legende-titre">' + legende.titre + "</div>" : "") +
+      // Sans tuile, le titre EST la consigne (« Suis l'écran, pas la voix ») :
+      // il passe en grand, lisible à 3 mètres comme les tuiles.
+      (legende.titre ? '<div class="legende-titre' + (tuiles ? "" : " seule") + '">' + legende.titre + "</div>" : "") +
       (tuiles ? '<div class="legende-tuiles">' + tuiles + "</div>" : "") + "</div>";
   }
 
@@ -114,6 +116,7 @@
     // (direction, couleur ou "stop") ; voix.js dit quel mot prononcer
     // (« avant », « arrière »... comme à l'écran depuis le 26/11/2026).
     function annonce(s) {
+      if (s.annonce) return s.annonce;   // conflit voix-écran (generateur.js)
       if (s.stop) return "stop";
       if (s.direction) return s.direction;
       return s.couleur;

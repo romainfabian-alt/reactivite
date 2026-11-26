@@ -105,9 +105,25 @@ Ces mots sont enregistrés par Romain : chacun est un court fichier son joué
 synthèse. Tant qu'un mot n'est pas disponible, l'appli retombe sur la
 meilleure voix française installée sur l'iPad.
 
-## Les sept exercices livrés
+### Quand la voix dit autre chose que l'écran
 
-L'app arrive avec sept exercices déjà prêts, qui couvrent les trois modes,
+En mode Directions ou Couleurs, une fois la voix cochée, la case « La voix
+dit une autre direction (couleur) que l'écran » crée un conflit : l'écran
+montre une flèche vers la gauche, la voix dit « droite ». Deux réglages
+l'accompagnent :
+
+- **Le patient suit** : l'écran (la voix est un piège) ou la voix (l'écran
+  est un piège). La consigne s'affiche en grand pendant le décompte et le
+  repos : « Suis l'écran, pas la voix ».
+- **Voix et écran d'accord** : jamais, 1 fois sur 4 ou 1 fois sur 2. Quand
+  la voix dit parfois la même chose que l'écran, le patient ne peut pas
+  prévoir le conflit et doit rester attentif à chaque stimulus.
+
+Ce réglage et « Masquer l'écran » s'excluent : sans écran, pas de conflit.
+
+## Les neuf exercices livrés
+
+L'app arrive avec neuf exercices déjà prêts, qui couvrent les trois modes,
 toutes les règles du mode mixte et le travail à la voix :
 
 - **Découverte — 4 directions** : suivre une flèche parmi haut, bas, gauche,
@@ -128,6 +144,12 @@ toutes les règles du mode mixte et le travail à la voix :
   annonce la direction (avant, arrière, gauche, droite) toutes les 1,5 à
   2,5 s. Le patient réagit à l'oreille, sans regarder l'iPad. Pour voir
   aussi la flèche, décocher « Masquer l'écran » dans ses réglages.
+- **Couleurs — la voix dit une autre couleur** : l'écran montre une
+  couleur, la voix en dit une autre (la même une fois sur quatre). Le
+  patient réagit à la couleur de l'écran, selon la consigne orale du kiné.
+- **Directions — la voix dit une autre direction** : même principe avec
+  les flèches avant, arrière, gauche, droite. Le patient suit la flèche.
+  Pour qu'il suive la voix à la place, le changer dans « Le patient suit ».
 
 Pour mémoire, les trois règles du mode mixte que ces exercices illustrent :
 la couleur qui dit s'il faut suivre la flèche ou faire l'inverse, la couleur
@@ -139,8 +161,8 @@ Si un ou plusieurs de ces exercices ont été supprimés ou modifiés par erreur
 le bouton **« Exercices d'origine »** les restaure sans toucher à vos propres
 exercices.
 
-Un exercice d'origine ajouté par une mise à jour (comme « Directions à la
-voix », le 26/11/2026) n'apparaît pas tout seul sur un iPad déjà utilisé :
+Un exercice d'origine ajouté par une mise à jour (comme ceux à la voix, le
+26/11/2026) n'apparaît pas tout seul sur un iPad déjà utilisé :
 toucher **« Exercices d'origine »** pour l'ajouter. Ce bouton remet aussi
 les exercices d'origine supprimés, sans toucher aux autres.
 
@@ -226,6 +248,10 @@ Safari sur l'iPad pour l'installer (voir plus haut).
 - [ ] Lancer « Directions à la voix » : l'écran reste noir, chaque
       direction est dite par la voix enregistrée, assez fort pour être
       entendue à 3 mètres
+- [ ] Lancer « Couleurs — la voix dit une autre couleur » puis
+      « Directions — la voix dit une autre direction » : la consigne
+      « Suis l'écran, pas la voix » s'affiche au décompte, la voix dit le
+      plus souvent autre chose que l'écran, parfois la même chose
 - [ ] Verrouiller l'orientation de l'iPad en mode paysage (le rond avec la
       flèche dans le Centre de contrôle) et vérifier que l'app reste bien
       affichée en paysage

@@ -3,6 +3,9 @@
 
   function afficher(racine, app, exercice) {
     var e = JSON.parse(JSON.stringify(exercice)); // brouillon : rien n'est écrit avant Enregistrer
+    // Exercice enregistré avant le conflit voix-écran (26/11/2026) : le
+    // brouillon reçoit le réglage par défaut, inactif.
+    if (!e.conflitVoix || typeof e.conflitVoix !== "object") e.conflitVoix = Modele.defaut().conflitVoix;
 
     // Une fois qu'une tentative (Tester ou Enregistrer) a échoué, l'écran
     // surveille l'exercice en continu : le message affiché à chaque
@@ -302,9 +305,27 @@
           f.appendChild(note("La voix met environ une demi-seconde à prononcer une direction. " +
             "Sous 1,2 s d'intervalle, les annonces risquent de se chevaucher."));
         }
-        f.appendChild(champCase("Masquer l'écran (audio seul)", e.son.audioSeul, function (v) {
-          e.son.audioSeul = v;
-        }));
+        // Conflit voix-écran et audio seul s'excluent : sans écran, pas de
+        // désaccord possible. Chacune des deux cases cache l'autre une fois cochée.
+        var conflitVisible = Modele.conflitVoixPossible(e) && !e.son.audioSeul;
+        if (conflitVisible) {
+          f.appendChild(champCase(e.mode === "directions" ? "La voix dit une autre direction que l'écran"
+                                                          : "La voix dit une autre couleur que l'écran",
+            e.conflitVoix.actif, function (v) { e.conflitVoix.actif = v; redessiner(); }));
+          if (e.conflitVoix.actif) {
+            f.appendChild(champChoix("Le patient suit", e.conflitVoix.suivre, [
+              ["ecran", "L'écran (la voix est un piège)"], ["voix", "La voix (l'écran est un piège)"]
+            ], function (v) { e.conflitVoix.suivre = v; }));
+            f.appendChild(champChoix("Voix et écran d'accord", e.conflitVoix.accord, [
+              [0, "Jamais"], [25, "1 fois sur 4"], [50, "1 fois sur 2"]
+            ], function (v) { e.conflitVoix.accord = Number(v); }));
+          }
+        }
+        if (!(conflitVisible && e.conflitVoix.actif)) {
+          f.appendChild(champCase("Masquer l'écran (audio seul)", e.son.audioSeul, function (v) {
+            e.son.audioSeul = v; redessiner();
+          }));
+        }
       }
       f.appendChild(champCase("Signal 3 s avant la reprise", e.son.signalReprise, function (v) {
         e.son.signalReprise = v;
