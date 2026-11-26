@@ -105,10 +105,10 @@ Ces mots sont enregistrés par Romain : chacun est un court fichier son joué
 synthèse. Tant qu'un mot n'est pas disponible, l'appli retombe sur la
 meilleure voix française installée sur l'iPad.
 
-## Les six exercices livrés
+## Les sept exercices livrés
 
-L'app arrive avec six exercices déjà prêts, qui couvrent les trois modes et
-toutes les règles du mode mixte :
+L'app arrive avec sept exercices déjà prêts, qui couvrent les trois modes,
+toutes les règles du mode mixte et le travail à la voix :
 
 - **Découverte — 4 directions** : suivre une flèche parmi haut, bas, gauche,
   droite, à rythme fixe. Pour débuter.
@@ -124,6 +124,10 @@ toutes les règles du mode mixte :
 - **Conflit + stop — montée en intensité** : une couleur dit s'il faut suivre
   la flèche ou faire l'inverse (règle A), avec en plus un signal d'arrêt
   (go / no-go) et un rythme qui s'accélère au fil de la série.
+- **Directions à la voix — écran masqué** : l'écran reste noir, la voix
+  annonce la direction (avant, arrière, gauche, droite) toutes les 1,5 à
+  2,5 s. Le patient réagit à l'oreille, sans regarder l'iPad. Pour voir
+  aussi la flèche, décocher « Masquer l'écran » dans ses réglages.
 
 Pour mémoire, les trois règles du mode mixte que ces exercices illustrent :
 la couleur qui dit s'il faut suivre la flèche ou faire l'inverse, la couleur
@@ -134,6 +138,11 @@ direction.
 Si un ou plusieurs de ces exercices ont été supprimés ou modifiés par erreur,
 le bouton **« Exercices d'origine »** les restaure sans toucher à vos propres
 exercices.
+
+Un exercice d'origine ajouté par une mise à jour (comme « Directions à la
+voix », le 26/11/2026) n'apparaît pas tout seul sur un iPad déjà utilisé :
+toucher **« Exercices d'origine »** pour l'ajouter. Ce bouton remet aussi
+les exercices d'origine supprimés, sans toucher aux autres.
 
 ## Accès guidé
 
@@ -214,6 +223,9 @@ Safari sur l'iPad pour l'installer (voir plus haut).
 - [ ] Tester le son : bip à chaque changement de cible, voix française sur
       les exercices qui en ont, signal de reprise trois secondes avant la
       fin du repos
+- [ ] Lancer « Directions à la voix » : l'écran reste noir, chaque
+      direction est dite par la voix enregistrée, assez fort pour être
+      entendue à 3 mètres
 - [ ] Verrouiller l'orientation de l'iPad en mode paysage (le rond avec la
       flèche dans le Centre de contrôle) et vérifier que l'app reste bien
       affichée en paysage

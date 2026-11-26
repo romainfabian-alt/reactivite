@@ -308,6 +308,7 @@
     var mode = { directions: "Directions", couleurs: "Couleurs", mixte: "Mixte · " + regle[e.regle] }[e.mode];
     var stop = e.stop && e.stop.actif;
     if (stop) mode += " + stop";
+    if (e.son && e.son.voix && e.son.audioSeul) mode += " · à la voix";
 
     var contenu = [];
     if (utiliseDirections(e)) contenu.push(e.directions.length + " directions");

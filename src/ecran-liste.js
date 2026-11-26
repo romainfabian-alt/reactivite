@@ -18,7 +18,8 @@
   var ICONES = {
     crayon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>',
     poubelle: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
-    jouer: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>'
+    jouer: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
+    voix: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.3a8 8 0 0 1 0 11.4"/></svg>'
   };
 
   // Aperçu du stimulus en tête de carte : on reconnaît l'exercice d'un coup
@@ -31,6 +32,9 @@
         return '<span style="background:' + hex(c) + '">' + (dir ? Rendu.fleche(dir, "#FFFFFF", 70) : "") + "</span>";
       }).join("") + "</div>";
     };
+    // Écran masqué (audio seul) : un haut-parleur plutôt qu'une flèche que
+    // le patient ne verra jamais.
+    if (e.son && e.son.voix && e.son.audioSeul) return '<div class="apercu voix">' + ICONES.voix + "</div>";
     if (e.mode === "couleurs") return quatre(false);
     if (e.mode === "mixte" && e.regle === "code") return quatre(true);
     var dir = e.directions.indexOf("haut") !== -1 ? (e.directions.length > 4 ? "haut-droite" : "haut") : e.directions[0];

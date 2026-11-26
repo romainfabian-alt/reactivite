@@ -64,6 +64,18 @@
         fin: { type: "duree", duree: 30, stimuli: 30 },
         series: 4, repos: 30, taille: 70, decompte: true,
         son: { bip: true, voix: false, audioSeul: false, signalReprise: true }
+      }),
+      // Ajouté le 26/11/2026 : le patient réagit à la voix de Romain, l'écran
+      // reste noir. Sans bip, qui couvrirait le début du mot. Au moins 1,5 s
+      // entre deux annonces : « gauche » et « droite » durent 0,7 s.
+      base({
+        id: "livre-7", nom: "Directions à la voix — écran masqué",
+        mode: "directions",
+        directions: ["haut", "bas", "gauche", "droite"],
+        intervalle: { type: "aleatoire", valeur: 2000, min: 1500, max: 2500 },
+        fin: { type: "duree", duree: 45, stimuli: 30 },
+        series: 3, repos: 30, taille: 70, decompte: true,
+        son: { bip: false, voix: true, audioSeul: true, signalReprise: true }
       })
     ];
   }

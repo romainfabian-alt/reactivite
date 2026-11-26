@@ -92,6 +92,8 @@ h1, h2 { font-family: var(--titres); font-weight: 800; letter-spacing: -.02em; }
 .apercu { width: 72px; height: 72px; flex: none; border-radius: 14px; background: #050606; border: 1px solid #23272b;
   display: flex; align-items: center; justify-content: center; }
 .apercu svg { display: block; }
+.apercu.voix svg { width: 40px; height: 40px; fill: none; stroke: #F2EFE9; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; }
 .apercu.quatre { display: grid; grid-template-columns: 22px 22px; grid-template-rows: 22px 22px; gap: 5px;
   align-content: center; justify-content: center; align-items: stretch; justify-items: stretch; }
 .apercu.quatre span { border-radius: 5px; display: flex; align-items: center; justify-content: center; }
