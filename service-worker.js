@@ -2,7 +2,7 @@
 // CHAQUE modification d'un fichier listé dans FICHIERS. Sans ça, l'iPad déjà
 // installé continue de servir l'ancienne version indéfiniment, hors ligne
 // comme en ligne, et le kinésithérapeute ne verra jamais les corrections.
-var CACHE = "reactivite-v6";
+var CACHE = "reactivite-v7";
 // Tous les caches de cette application commencent ainsi. L'origine (romainfabian-alt.github.io) est partagée avec les
 // autres applications du cabinet (L'Oie Alpine, L'Oie Alpine à la maison), dont le stockage de cache est commun : on ne
 // supprime jamais que les anciens caches de celle-ci.
@@ -18,6 +18,12 @@ var FICHIERS = [
   "./assets/icone-180.png",
   "./assets/icone-192.png",
   "./assets/icone-512.png",
+  "./assets/logo-cabinet.png",
+  "./assets/polices/Inter-Regular.ttf",
+  "./assets/polices/Inter-Bold.ttf",
+  "./assets/polices/InterTight-ExtraBold.ttf",
+  "./assets/polices/OFL-Inter.txt",
+  "./assets/polices/OFL-InterTight.txt",
   "./src/modele.js",
   "./src/aleatoire.js",
   "./src/generateur.js",
@@ -26,8 +32,10 @@ var FICHIERS = [
   "./src/stockage.js",
   "./src/rendu.js",
   "./src/legende.js",
+  "./src/voix.js",
   "./src/audio.js",
   "./src/veille.js",
+  "./src/apparence.js",
   "./src/ecran-liste.js",
   "./src/ecran-reglages.js",
   "./src/ecran-exercice.js",

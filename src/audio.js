@@ -11,7 +11,14 @@
   // d'atteindre zéro : on vise donc une valeur minuscule plutôt que le silence exact.
   var VOLUME_PLANCHER_EXTINCTION = 0.0001;
 
-  var VITESSE_ELOCUTION = 1.15; // un peu vif : la consigne doit tomber sans traîner
+  // Voix de synthèse, désormais simple solution de repli (26/11/2026) : à
+  // 1,15 elle sonnait hachée sur iPad. La vitesse normale reste vive sur iOS.
+  var VITESSE_ELOCUTION = 1.0;
+
+  // Mots enregistrés (voir voix.js) : volume de lecture, et fondu appliqué
+  // quand un nouveau stimulus coupe le mot précédent (un arrêt net claque).
+  var VOLUME_VOIX = 1.0;
+  var FONDU_COUPURE = 0.015;
 
   // Un son demandé pendant que le contexte audio est encore suspendu (juste
   // après debloquer(), avant que la reprise asynchrone n'aboutisse) est
@@ -29,10 +36,14 @@
   var DELAI_REPRISE_APRES_ANNULATION = 120;
 
   function creer() {
+    var Voix = global.Voix;
     var contexte = null;
     var voixFr = null;
     var syntheseVocaleDeverrouillee = false;
     var idAnnonceEnAttente = null;
+    var mots = {};              // clé du stimulus -> AudioBuffer décodé
+    var motsDemandes = false;   // le chargement n'est lancé qu'une fois
+    var motEnCours = null;      // { source, gain } du mot enregistré qui sonne
 
     // iOS n'autorise le son qu'après un geste de l'utilisateur : on saisit
     // l'appui qui lance l'exercice pour ouvrir le contexte audio.
@@ -42,8 +53,54 @@
         if (C) contexte = new C();
       }
       if (contexte && contexte.state === "suspended") contexte.resume();
+      chargerMots();
       choisirVoix();
       deverrouillerSyntheseVocale();
+    }
+
+    // Les mots enregistrés sont chargés et décodés une seule fois, au
+    // premier lancement d'exercice : le décompte 3-2-1 laisse largement le
+    // temps. Un mot absent ou illisible n'empêche rien : ce mot-là passera
+    // par la voix de synthèse.
+    function chargerMots() {
+      if (motsDemandes || !contexte || !Voix || !Voix.ENREGISTREE || typeof global.fetch !== "function") return;
+      motsDemandes = true;
+      Voix.ORDRE.forEach(function (cle) {
+        global.fetch(Voix.fichier(cle)).then(function (r) {
+          if (!r.ok) throw new Error("absent");
+          return r.arrayBuffer();
+        }).then(function (donnees) {
+          // Forme à fonctions de rappel : la forme à promesse manque aux
+          // iPad restés sur un ancien iOS.
+          contexte.decodeAudioData(donnees, function (tampon) { mots[cle] = tampon; }, function () {});
+        }).catch(function () {});
+      });
+    }
+
+    function jouerMot(tampon) {
+      couperMot();
+      if (global.speechSynthesis && global.speechSynthesis.speaking) global.speechSynthesis.cancel();
+      var source = contexte.createBufferSource(), g = contexte.createGain();
+      source.buffer = tampon;
+      g.gain.value = VOLUME_VOIX;
+      source.connect(g); g.connect(contexte.destination);
+      source.start();
+      var ce = { source: source, gain: g };
+      motEnCours = ce;
+      source.onended = function () { if (motEnCours === ce) motEnCours = null; };
+    }
+
+    function couperMot() {
+      if (!motEnCours) return;
+      var m = motEnCours, t = contexte.currentTime;
+      motEnCours = null;
+      try {
+        m.gain.gain.setValueAtTime(m.gain.gain.value, t);
+        m.gain.gain.linearRampToValueAtTime(0, t + FONDU_COUPURE);
+        m.source.stop(t + FONDU_COUPURE);
+      } catch (e) {
+        // Déjà arrêté : rien à couper.
+      }
     }
 
     // iOS n'exécute une demande de synthèse vocale que si le tout premier
@@ -62,12 +119,35 @@
       global.speechSynthesis.speak(u);
     }
 
+    // Avant le 26/11/2026, la première voix française de la liste était
+    // prise telle quelle : selon l'iPad, une voix canadienne, une voix
+    // compacte, voire une voix « fantaisie » robotique (Eddy, Grandma...).
+    // On note désormais chaque voix et on garde la meilleure.
+    var VOIX_FANTAISIE = /eloquence|\b(eddy|flo|grandma|grandpa|grand-m[eè]re|grand-p[eè]re|reed|rocko|sandy|shelley)\b/i;
+
+    function noteVoix(v) {
+      var lang = String(v.lang || "").replace("_", "-").toLowerCase();
+      if (lang.indexOf("fr") !== 0) return -1;
+      var nom = String(v.name || "") + " " + String(v.voiceURI || "");
+      if (VOIX_FANTAISIE.test(nom)) return 0;
+      var note = 1;
+      if (lang === "fr-fr") note += 10;
+      if (/premium/i.test(nom)) note += 6;
+      else if (/enhanced|am[ée]lior[ée]/i.test(nom)) note += 4;
+      if (v["default"]) note += 2;
+      if (v.localService) note += 1;
+      return note;
+    }
+
     function choisirVoix() {
-      if (voixFr || !global.speechSynthesis) return;
+      if (!global.speechSynthesis) return;
       var voix = global.speechSynthesis.getVoices() || [];
+      var meilleure = null, meilleureNote = 0;
       for (var i = 0; i < voix.length; i++) {
-        if (voix[i].lang && voix[i].lang.indexOf("fr") === 0) { voixFr = voix[i]; return; }
+        var n = noteVoix(voix[i]);
+        if (n > meilleureNote) { meilleure = voix[i]; meilleureNote = n; }
       }
+      if (meilleure) voixFr = meilleure;
     }
 
     function ton(frequence, duree, volume) {
@@ -102,9 +182,19 @@
     function bip()           { ton(FREQUENCE_BIP, DUREE_BIP, VOLUME_BIP); }
     function signalReprise() { ton(FREQUENCE_REPRISE, DUREE_REPRISE, VOLUME_REPRISE); }
 
-    function annoncer(texte) {
+    // cle : direction, nom de couleur ou "stop" (voir voix.js). Le mot
+    // enregistré part tout de suite s'il est prêt ; sinon la voix de
+    // synthèse dit le même mot.
+    function annoncer(cle) {
+      var tampon = mots[cle];
+      if (tampon && contexte && contexte.state === "running") { jouerMot(tampon); return; }
+      var texte = (Voix && Voix.mot(cle)) || cle;
+      annoncerSynthese(texte);
+    }
+
+    function annoncerSynthese(texte) {
       if (!global.speechSynthesis) return;
-      choisirVoix();
+      if (!voixFr) choisirVoix();
 
       // Une annonce déjà programmée n'a plus d'intérêt face à ce nouveau
       // stimulus : on l'écarte plutôt que de la laisser s'empiler avec
@@ -137,6 +227,7 @@
     }
 
     function silence() {
+      couperMot();
       if (idAnnonceEnAttente !== null) {
         global.clearTimeout(idAnnonceEnAttente);
         idAnnonceEnAttente = null;

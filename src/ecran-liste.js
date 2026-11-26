@@ -56,7 +56,10 @@
 
     var entete = document.createElement("div");
     entete.className = "entete";
-    entete.innerHTML = '<img src="assets/logo.svg" alt=""><h1>Réactivité</h1><span class="compte"></span><span class="espace"></span>';
+    // Aux couleurs du cabinet (26/11/2026) : logo et nom de Kiné Sport Tignes au-dessus du titre de l'appli.
+    entete.innerHTML = '<img class="logo-cabinet" src="assets/logo-cabinet.png" alt="">' +
+      '<div class="titres"><div class="cabinet">Kiné Sport Tignes</div><h1>Réactivité</h1></div>' +
+      '<span class="compte"></span><span class="espace"></span>';
     entete.querySelector(".compte").textContent = exercices.length + (exercices.length > 1 ? " exercices" : " exercice");
     var plus = document.createElement("button");
     plus.className = "bouton";
@@ -120,7 +123,7 @@
     message.textContent = "La liste des exercices n'a pas pu s'afficher. " +
       "Fermez l'application et relancez-la si le problème persiste.";
     var detail = document.createElement("p");
-    detail.style.cssText = "font-size:12px;color:#8B949B;margin-top:4px;";
+    detail.style.cssText = "font-size:12px;color:var(--texte-doux);margin-top:4px;";
     detail.textContent = (erreur && erreur.message) ? erreur.message : "Erreur inattendue.";
     var retour = document.createElement("button");
     retour.className = "bouton";
@@ -266,8 +269,36 @@
       }
     };
 
+    barre.appendChild(selecteurAffichage(app));
     barre.appendChild(exporter); barre.appendChild(importer); barre.appendChild(restaurer);
     return barre;
+  }
+
+  // « Affichage : Auto · Clair · Sombre » (26/11/2026) : préférence de cet
+  // appareil seulement, voir apparence.js.
+  function selecteurAffichage(app) {
+    var bloc = document.createElement("div");
+    bloc.className = "affichage";
+    var lib = document.createElement("span");
+    lib.className = "affichage-lib";
+    lib.textContent = "Affichage";
+    bloc.appendChild(lib);
+    var noms = { auto: "Auto", clair: "Clair", sombre: "Sombre" };
+    var actuel = app.apparence.lire();
+    app.apparence.CHOIX.forEach(function (c) {
+      var b = document.createElement("button");
+      b.className = "choix";
+      b.textContent = noms[c];
+      b.setAttribute("aria-pressed", c === actuel ? "true" : "false");
+      b.onclick = function () {
+        app.apparence.choisir(c);
+        Array.prototype.forEach.call(bloc.querySelectorAll(".choix"), function (x) {
+          x.setAttribute("aria-pressed", x === b ? "true" : "false");
+        });
+      };
+      bloc.appendChild(b);
+    });
+    return bloc;
   }
 
   function nbExercices(n) { return n + (n > 1 ? " exercices" : " exercice"); }

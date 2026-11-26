@@ -110,17 +110,13 @@
     }
 
     // Le stimulus, pas la réponse : annoncer la réponse en règle conflit
-    // supprimerait tout le travail d'inhibition.
+    // supprimerait tout le travail d'inhibition. Rend la clé du mot
+    // (direction, couleur ou "stop") ; voix.js dit quel mot prononcer
+    // (« avant », « arrière »... comme à l'écran depuis le 26/11/2026).
     function annonce(s) {
       if (s.stop) return "stop";
-      if (s.direction) return libelle(s.direction);
+      if (s.direction) return s.direction;
       return s.couleur;
-    }
-
-    function libelle(d) {
-      return { "haut": "haut", "haut-droite": "haut droite", "droite": "droite",
-               "bas-droite": "bas droite", "bas": "bas", "bas-gauche": "bas gauche",
-               "gauche": "gauche", "haut-gauche": "haut gauche" }[d];
     }
 
     function tourner(horloge) {

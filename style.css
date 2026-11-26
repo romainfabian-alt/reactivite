@@ -1,15 +1,41 @@
+/* Polices du cabinet (26/11/2026), rangées dans l'appli pour marcher hors
+   ligne : Inter pour le texte, Inter Tight 800 pour les titres et les
+   chiffres. Licence SIL OFL : voir assets/polices/OFL-*.txt. */
+@font-face { font-family: "Inter"; src: url("assets/polices/Inter-Regular.ttf") format("truetype");
+  font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("assets/polices/Inter-Bold.ttf") format("truetype");
+  font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url("assets/polices/InterTight-ExtraBold.ttf") format("truetype");
+  font-weight: 800; font-style: normal; font-display: swap; }
+
+/* Couleurs de Kiné Sport Tignes (charte du cabinet, 26/11/2026). Thème clair
+   par défaut ; thème bleu nuit quand <html data-theme="sombre"> (choix
+   « Affichage » de l'accueil, ou réglage de l'iPad en mode Auto). L'écran
+   d'exercice et ses voiles restent toujours sombres : le contraste des
+   stimuli, réglé pour être lu à trois mètres, n'en dépend pas. */
 :root {
-  /* Refonte du 01/10/2026 : même direction « sombre technique », graphite un
-     peu plus profond, cuivre clair pour les petites capitales. */
-  --fond: #111315;
-  --carte: #1A1D20;
-  --carte-haut: #202428;
-  --bordure: #2A2F35;
-  --texte: #F2EFE9;
-  --texte-doux: #8B949B;
-  --cuivre: #B07D4F;
-  --cuivre-clair: #D3A474;
-  --danger: #E0322B;
+  --fond: #F6F8FA;          /* snow */
+  --carte: #FFFFFF;         /* surface-raised */
+  --carte-haut: #EAEFF3;    /* carte appuyée */
+  --bordure: #D5DCE2;
+  --texte: #0E2A3B;         /* navy, 13,9:1 sur snow */
+  --texte-doux: #5B6874;    /* ink-muted, 5,3:1 sur snow */
+  --accent: #E07A2F;        /* orange du cabinet : fond des boutons */
+  --sur-accent: #0E2A3B;    /* texte sur bouton orange, 4,96:1 */
+  --danger: #B42318;
+  --bandeau: #0E2A3B;       /* bande sous la barre d'état */
+  --titres: "Inter Tight", "Inter", system-ui, -apple-system, sans-serif;
+  color-scheme: light;
+}
+:root[data-theme="sombre"], .scene, .voile {
+  --fond: #0E2A3B;          /* navy */
+  --carte: #173242;
+  --carte-haut: #1E3C4E;
+  --bordure: #23404F;
+  --texte: #F6F8FA;
+  --texte-doux: #8C99A4;    /* 5,1:1 sur navy, 4,6:1 sur les cartes */
+  --danger: #F97066;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -17,12 +43,20 @@
 html, body {
   margin: 0; height: 100%;
   background: var(--fond); color: var(--texte);
-  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  font: 17px/1.45 "Inter", system-ui, -apple-system, "Helvetica Neue", sans-serif;
   overscroll-behavior: none;
 }
 
 /* Le rebond de Safari en plein exercice ferait bouger le stimulus. */
 body { position: fixed; width: 100%; overflow: hidden; }
+
+/* Bande bleu nuit sous la barre d'état de l'iPad : son texte (heure,
+   batterie) reste blanc et disparaîtrait sur le fond clair. */
+body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px);
+  background: var(--bandeau); z-index: 5; pointer-events: none; }
+.scene, .voile { z-index: 10; }
+
+h1, h2 { font-family: var(--titres); font-weight: 800; letter-spacing: -.02em; }
 
 #racine { height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 
@@ -32,23 +66,28 @@ body { position: fixed; width: 100%; overflow: hidden; }
 .page { padding: calc(env(safe-area-inset-top, 0px) + 56px) 24px 32px; max-width: 860px; margin: 0 auto; }
 
 .entete { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-.entete h1 { font-size: 24px; margin: 0; flex: 1; font-weight: 600; }
-.entete img { width: 34px; height: 34px; }
+.entete h1 { font-size: 26px; margin: 0; flex: 1; line-height: 1.1; }
 
 /* Accueil (refonte du 01/10/2026) : une grille de cartes sur toute la largeur
    de l'iPad en paysage. */
 .page.accueil { max-width: 1240px; padding-left: 32px; padding-right: 32px; }
 .accueil .entete { margin-bottom: 24px; gap: 14px; }
-.accueil .entete img { width: 40px; height: 40px; }
-.accueil .entete h1 { flex: none; font-size: 26px; font-weight: 650; letter-spacing: -.01em; }
+/* Logo et nom du cabinet (26/11/2026). Sur fond bleu nuit, le logo est posé
+   dans une pastille blanc cassé, comme le veut la charte : ses parties
+   sombres (grimpeur, roche) s'y perdraient sinon. */
+.logo-cabinet { display: block; width: 60px; height: 60px; object-fit: contain; flex: none; }
+:root[data-theme="sombre"] .logo-cabinet { background: #F6F8FA; border-radius: 50%; padding: 7px; width: 66px; height: 66px; }
+.accueil .entete .titres { display: flex; flex-direction: column; gap: 2px; }
+.accueil .entete .cabinet { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--texte-doux); }
+.accueil .entete h1 { flex: none; font-size: 28px; }
 .accueil .entete .compte { color: var(--texte-doux); font-size: 14px; }
 .accueil .entete .espace { flex: 1; }
 .grille-ex { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 900px) { .grille-ex { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.carte-ex { background: var(--carte); border: 1px solid var(--bordure); border-radius: 18px; padding: 16px 18px;
+.carte-ex { background: var(--carte); border: 1px solid var(--bordure); border-radius: 10px; padding: 16px 18px;
   display: flex; flex-direction: column; min-height: 232px; cursor: pointer; }
 .carte-ex:active { background: var(--carte-haut); }
-.carte-ex.recente { border-color: rgba(176,125,79,.55); background: linear-gradient(180deg, #1F1C19, var(--carte)); }
+.carte-ex.recente { border-color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
 .carte-ex .haut { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
 .apercu { width: 72px; height: 72px; flex: none; border-radius: 14px; background: #050606; border: 1px solid #23272b;
   display: flex; align-items: center; justify-content: center; }
@@ -62,17 +101,23 @@ body { position: fixed; width: 100%; overflow: hidden; }
 .carte-ex .icone svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8;
   stroke-linecap: round; stroke-linejoin: round; }
 .carte-ex .mode { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600;
-  letter-spacing: .06em; text-transform: uppercase; color: var(--cuivre-clair); }
-.carte-ex .mode .point { width: 7px; height: 7px; border-radius: 50%; background: var(--cuivre); }
-.carte-ex .nom { margin: 6px 0 4px; font-size: 18px; font-weight: 640; line-height: 1.25; }
+  letter-spacing: .12em; text-transform: uppercase; color: var(--texte-doux); }
+.carte-ex .mode .point { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.carte-ex .nom { margin: 6px 0 4px; font-family: var(--titres); font-size: 20px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
 .carte-ex .details { color: var(--texte-doux); font-size: 13px; font-variant-numeric: tabular-nums; }
 .carte-ex .pied { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 14px; }
 .carte-ex .volume { font-size: 14px; font-variant-numeric: tabular-nums; }
-.carte-ex .lancer { width: 48px; height: 48px; border-radius: 50%; background: var(--cuivre);
+.carte-ex .lancer { width: 48px; height: 48px; border-radius: 50%; background: var(--accent);
   display: flex; align-items: center; justify-content: center; }
-.carte-ex .lancer svg { width: 22px; height: 22px; fill: #16130F; }
+.carte-ex .lancer svg { width: 22px; height: 22px; fill: var(--sur-accent); }
 .outils-bas { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; padding: 22px 0 max(14px, env(safe-area-inset-bottom)); }
-.outils-bas .bouton { min-height: 44px; padding: 10px 16px; font-size: 14px; font-weight: 500; color: var(--texte-doux); }
+.outils-bas .bouton { min-height: 44px; padding: 10px 16px; font-size: 15px; font-weight: 400; color: var(--texte-doux); }
+/* « Affichage : Auto · Clair · Sombre » (26/11/2026), à gauche des outils. */
+.affichage { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-right: auto; }
+.affichage-lib { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--texte-doux); margin-right: 4px; }
+.affichage .choix { min-height: 44px; padding: 0 16px; border: 1px solid var(--bordure); border-radius: 999px;
+  font-size: 15px; color: var(--texte-doux); }
+.affichage .choix[aria-pressed="true"] { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); font-weight: 700; }
 
 /* iPhone en portrait (26/11/2026) : une seule colonne de cartes, marges de
    16 px, et « + Nouvel exercice » sur toute la largeur, sous le titre, au
@@ -83,13 +128,14 @@ body { position: fixed; width: 100%; overflow: hidden; }
   .accueil .entete { flex-wrap: wrap; row-gap: 14px; }
   .accueil .entete .bouton { flex: 1 0 100%; }
   .outils-bas { justify-content: center; }
+  .affichage { margin-right: 0; width: 100%; justify-content: center; margin-bottom: 6px; }
 }
 
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
 
 .bouton {
-  background: var(--cuivre); color: #14161A; font-weight: 600;
-  border-radius: 12px; padding: 14px 20px; min-height: 52px;
+  background: var(--accent); color: var(--sur-accent); font-weight: 700;
+  border-radius: 10px; padding: 14px 20px; min-height: 52px;
 }
 .bouton.fantome { background: transparent; color: var(--texte); border: 1px solid var(--bordure); }
 .bouton.danger  { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
@@ -100,15 +146,15 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   border: 1px solid var(--bordure); color: var(--texte-doux);
   border-radius: 999px; padding: 7px 16px; font-size: 14px;
 }
-.filtre[aria-pressed="true"] { background: var(--cuivre); color: #14161A; border-color: var(--cuivre); }
+.filtre[aria-pressed="true"] { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); }
 
 .carte {
-  background: var(--carte); border: 1px solid var(--bordure); border-radius: 14px;
+  background: var(--carte); border: 1px solid var(--bordure); border-radius: 10px;
   padding: 16px 18px; margin-bottom: 10px;
   display: flex; align-items: center; gap: 12px;
 }
 .carte .infos { flex: 1; min-width: 0; }
-.carte .nom { font-size: 18px; font-weight: 600; }
+.carte .nom { font-size: 18px; font-weight: 700; }
 .carte .detail { font-size: 13px; color: var(--texte-doux); margin-top: 3px; }
 .carte .icone {
   padding: 10px; font-size: 20px; color: var(--texte-doux);
@@ -119,9 +165,9 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .vide { color: var(--texte-doux); text-align: center; padding: 40px 0; }
 
 /* Réglages */
-.groupe { border: 1px solid var(--bordure); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+.groupe { background: var(--carte); border: 1px solid var(--bordure); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
 .groupe > summary {
-  padding: 14px 18px; font-weight: 600; cursor: pointer; list-style: none;
+  padding: 14px 18px; font-weight: 700; cursor: pointer; list-style: none;
   display: flex; justify-content: space-between;
 }
 .groupe > summary::-webkit-details-marker { display: none; }
@@ -133,9 +179,11 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .champ label { color: var(--texte-doux); font-size: 15px; }
 .champ input[type="number"], .champ input[type="text"], .champ select {
   background: var(--fond); color: var(--texte); border: 1px solid var(--bordure);
-  border-radius: 9px; padding: 10px 12px; min-width: 110px; font: inherit;
+  border-radius: 10px; padding: 10px 12px; min-width: 110px; font: inherit;
 }
-.champ input[type="checkbox"] { width: 26px; height: 26px; accent-color: var(--cuivre); }
+/* Le nom d'un exercice tient en entier, police du cabinet comprise. */
+.champ input[type="text"] { flex: 0 1 360px; min-width: 0; }
+.champ input[type="checkbox"] { width: 26px; height: 26px; accent-color: var(--accent); }
 /* La case garde sa taille visuelle ; l'enveloppe porte la zone tactile
    (44 points minimum) sans rien changer à l'apparence de la case elle-même. */
 .case-tactile {
@@ -150,7 +198,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   min-width: 44px; min-height: 44px;
   display: inline-flex; align-items: center; justify-content: center;
 }
-.jeton[aria-pressed="true"] { border-color: var(--cuivre); color: var(--texte); background: #23262A; }
+.jeton[aria-pressed="true"] { border-color: var(--accent); color: var(--texte); background: var(--carte-haut); box-shadow: inset 0 0 0 1px var(--accent); }
 .pastille { width: 18px; height: 18px; border-radius: 50%; display: inline-block; vertical-align: -3px; margin-right: 7px; }
 
 .barre-bas {
@@ -170,9 +218,9 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 }
 .scene .stimulus { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
 .scene .stimulus svg { max-height: 90vh; max-width: 90vw; }
-.decompte { font-size: 22vh; font-weight: 700; color: var(--texte); font-variant-numeric: tabular-nums; }
+.decompte { font-family: var(--titres); font-size: 22vh; font-weight: 800; color: var(--texte); font-variant-numeric: tabular-nums; }
 .repos { text-align: center; color: var(--texte); display: flex; flex-direction: column; align-items: center; }
-.repos .restant { font-size: 18vh; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.repos .restant { font-family: var(--titres); font-size: 18vh; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .repos .suite { font-size: 22px; color: var(--texte-doux); margin-bottom: 1.5vh; }
 
 /* Légende pendant le décompte et le repos (refonte du 01/10/2026) : lisible à
@@ -188,7 +236,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .tuile-legende { display: flex; flex-direction: column; align-items: center; gap: 1.6vh; }
 .tuile-legende .carre { width: min(17vh, 19vw); height: min(17vh, 19vw); border-radius: 2vh; display: flex; align-items: center; justify-content: center; }
 .tuile-legende .carre.sombre { background: #0B0C0D; border: 2px solid #23272b; }
-.tuile-legende .mot { font-size: min(3.6vh, 4vw); font-weight: 650; text-align: center; line-height: 1.2; }
+.tuile-legende .mot { font-size: min(3.6vh, 4vw); font-weight: 700; text-align: center; line-height: 1.2; }
 .tuile-legende .reponse { width: 5vh; height: 5vh; display: flex; align-items: center; justify-content: center; }
 .legende.compacte { margin-top: 3vh; gap: 1.5vh; }
 .legende.compacte .carre { width: min(12vh, 15vw); height: min(12vh, 15vw); border-radius: 1.6vh; }
@@ -204,7 +252,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .voile {
   /* Opaque : à la pause, le patient ne doit plus rien avoir à traiter,
      y compris deviner le stimulus et sa couleur en transparence. */
-  position: fixed; inset: 0; background: rgb(10, 12, 14);
+  position: fixed; inset: 0; background: var(--fond); color: var(--texte);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
   padding: 24px;
 }

@@ -72,12 +72,38 @@ import : l'exporter d'abord pour le garder.
 Chaque exercice est une carte : un aperçu du stimulus, son mode, son nom, son
 rythme et sa durée. Toucher la carte lance l'exercice ; le crayon ouvre ses
 réglages, la poubelle le supprime. Le dernier exercice lancé porte un liseré
-cuivre.
+orange.
 
 En code couleur, en conflit, en distracteur ou avec un stop, la **légende**
 s'affiche en grand pendant le décompte 3-2-1 et pendant le repos entre deux
 séries : ce que veut dire chaque couleur, avec les mots du patient (avant,
 arrière, gauche, droite). Il n'a plus à retenir une consigne orale.
+
+## Aux couleurs du cabinet
+
+L'accueil et les réglages portent le logo et le nom de Kiné Sport Tignes, avec
+les couleurs et les polices du cabinet (bleu nuit, blanc cassé, orange ; Inter
+et Inter Tight). En bas de l'accueil, **Affichage** propose trois choix :
+
+- **Auto** (au départ) : l'appli suit le réglage clair ou sombre de l'iPad ;
+- **Clair** : fond blanc cassé ;
+- **Sombre** : fond bleu nuit.
+
+Ce choix ne vaut que pour l'appareil où on le fait. L'écran d'exercice reste
+noir dans tous les cas : c'est le fond sur lequel les couleurs des stimuli ont
+été réglées pour être lues à trois mètres.
+
+## La voix
+
+Quand « Annoncer le stimulus à voix haute » est coché, l'appli dit le
+stimulus avec les mots de l'écran : avant, avant droite, droite, arrière
+droite, arrière, arrière gauche, gauche, avant gauche, rouge, vert, bleu,
+jaune, orange, blanc, stop.
+
+Ces mots sont enregistrés par Romain : chacun est un court fichier son joué
+à l'instant exact du stimulus, sans le délai ni les coupures de la voix de
+synthèse. Tant qu'un mot n'est pas disponible, l'appli retombe sur la
+meilleure voix française installée sur l'iPad.
 
 ## Les six exercices livrés
 

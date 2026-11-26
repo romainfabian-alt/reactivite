@@ -4,6 +4,7 @@
     stockage: global.Stockage.creer(global.localStorage),
     audio: global.AudioReactivite.creer(),
     veille: global.Veille.creer(),
+    apparence: global.Apparence.creer(global),
     aller: aller,
     racine: function () { return racine; }
   };
@@ -66,7 +67,7 @@
       "Fermez l'application et relancez-la si le problème persiste.";
     var detail = document.createElement("p");
     detail.className = "detail-technique";
-    detail.style.cssText = "font-size:12px;color:#8B949B;margin-top:4px;";
+    detail.style.cssText = "font-size:12px;color:var(--texte-doux);margin-top:4px;";
     detail.textContent = (erreur && erreur.message) ? erreur.message : "Erreur inattendue.";
     var retour = document.createElement("button");
     retour.className = "bouton";

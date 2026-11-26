@@ -459,7 +459,7 @@
 
   function note(texte) {
     var p = document.createElement("p");
-    p.style.cssText = "color:#8B949B;font-size:13px;padding:8px 0;margin:0";
+    p.style.cssText = "color:var(--texte-doux);font-size:13px;padding:8px 0;margin:0";
     p.textContent = texte;
     return p;
   }

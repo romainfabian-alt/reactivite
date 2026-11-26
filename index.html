@@ -6,12 +6,24 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Réactivité">
-  <meta name="theme-color" content="#14171A">
+  <meta name="theme-color" content="#0E2A3B">
   <title>Réactivité</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="apple-touch-icon" href="assets/icone-180.png">
   <link rel="stylesheet" href="style.css">
+  <script>
+    // Thème posé avant le premier dessin (pas d'éclair clair en mode sombre) ;
+    // src/apparence.js le tient ensuite à jour. Même clé, même résolution.
+    (function () {
+      var a = "auto", sombre = false, html = document.documentElement;
+      try { a = localStorage.getItem("reactivite.apparence") || "auto"; } catch (e) { a = "auto"; }
+      if (a !== "clair" && a !== "sombre") a = "auto";
+      try { sombre = a === "sombre" || (a === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches); } catch (e) { sombre = a === "sombre"; }
+      html.setAttribute("data-apparence", a);
+      html.setAttribute("data-theme", sombre ? "sombre" : "clair");
+    })();
+  </script>
 </head>
 <body>
   <main id="racine"></main>
@@ -24,8 +36,10 @@
   <script src="src/stockage.js"></script>
   <script src="src/rendu.js"></script>
   <script src="src/legende.js"></script>
+  <script src="src/voix.js"></script>
   <script src="src/audio.js"></script>
   <script src="src/veille.js"></script>
+  <script src="src/apparence.js"></script>
   <script src="src/ecran-liste.js"></script>
   <script src="src/ecran-reglages.js"></script>
   <script src="src/ecran-exercice.js"></script>
