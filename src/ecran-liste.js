@@ -236,7 +236,15 @@
       if (!f) return;
       var lecteur = new FileReader();
       lecteur.onload = function () {
-        try { app.stockage.importer(lecteur.result); afficher(racine, app); }
+        try {
+          // Fichier contrôlé d'abord : un fichier illisible affiche son
+          // erreur sans poser de question inutile.
+          var nbFichier = app.stockage.verifierImport(lecteur.result);
+          var nbActuels = app.stockage.lister().length;
+          if (!confirm(messageImport(nbActuels, nbFichier))) return;
+          app.stockage.importer(lecteur.result);
+          afficher(racine, app);
+        }
         catch (err) { alert(err.message); }
       };
       lecteur.readAsText(f);
@@ -260,6 +268,16 @@
 
     barre.appendChild(exporter); barre.appendChild(importer); barre.appendChild(restaurer);
     return barre;
+  }
+
+  function nbExercices(n) { return n + (n > 1 ? " exercices" : " exercice"); }
+
+  function messageImport(nbActuels, nbFichier) {
+    return "L'import remplace tous les exercices de cet appareil par ceux du fichier.\n\n" +
+      "Sur cet appareil : " + nbExercices(nbActuels) + "\n" +
+      "Dans le fichier : " + nbExercices(nbFichier) + "\n\n" +
+      "Un exercice créé seulement sur cet appareil sera perdu : exportez-le d'abord pour le garder.\n\n" +
+      "Importer quand même ?";
   }
 
   function autonome() {

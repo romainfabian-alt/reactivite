@@ -26,7 +26,10 @@ body { position: fixed; width: 100%; overflow: hidden; }
 
 #racine { height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 
-.page { padding: max(20px, env(safe-area-inset-top)) 24px 32px; max-width: 860px; margin: 0 auto; }
+/* Marge du haut agrandie le 26/11/2026 : sur l'iPad, le haut de l'écran est
+   flouté par le système sous la barre d'état. Le titre et « + Nouvel
+   exercice » doivent rester nets, sans toucher aux réglages de l'iPad. */
+.page { padding: calc(env(safe-area-inset-top, 0px) + 56px) 24px 32px; max-width: 860px; margin: 0 auto; }
 
 .entete { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
 .entete h1 { font-size: 24px; margin: 0; flex: 1; font-weight: 600; }
@@ -68,8 +71,19 @@ body { position: fixed; width: 100%; overflow: hidden; }
 .carte-ex .lancer { width: 48px; height: 48px; border-radius: 50%; background: var(--cuivre);
   display: flex; align-items: center; justify-content: center; }
 .carte-ex .lancer svg { width: 22px; height: 22px; fill: #16130F; }
-.outils-bas { display: flex; gap: 10px; justify-content: flex-end; padding: 22px 0 max(14px, env(safe-area-inset-bottom)); }
+.outils-bas { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; padding: 22px 0 max(14px, env(safe-area-inset-bottom)); }
 .outils-bas .bouton { min-height: 44px; padding: 10px 16px; font-size: 14px; font-weight: 500; color: var(--texte-doux); }
+
+/* iPhone en portrait (26/11/2026) : une seule colonne de cartes, marges de
+   16 px, et « + Nouvel exercice » sur toute la largeur, sous le titre, au
+   lieu d'être coupé au bord droit de l'écran. */
+@media (max-width: 600px) {
+  .page, .page.accueil { padding-left: 16px; padding-right: 16px; }
+  .grille-ex { grid-template-columns: minmax(0, 1fr); }
+  .accueil .entete { flex-wrap: wrap; row-gap: 14px; }
+  .accueil .entete .bouton { flex: 1 0 100%; }
+  .outils-bas { justify-content: center; }
+}
 
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
 
@@ -165,17 +179,26 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
    trois mètres, chaque tuile montre le stimulus tel qu'il apparaîtra. */
 .avant-depart { display: flex; flex-direction: column; align-items: center; gap: 3vh; }
 .avant-depart .decompte { font-size: 15vh; line-height: 1; }
-.legende { display: flex; flex-direction: column; align-items: center; gap: 2.5vh; color: var(--texte); }
-.legende-titre { font-size: 2.4vh; letter-spacing: .14em; text-transform: uppercase; color: var(--texte-doux); }
-.legende-tuiles { display: flex; gap: 5vw; align-items: flex-start; justify-content: center; }
+/* Écran en portrait (iPad comme iPhone, 26/11/2026) : les tuiles se calent
+   aussi sur la largeur (le plus petit de vh et vw), et passent à la ligne
+   plutôt que d'être coupées aux bords. En paysage, rien ne change. */
+.legende { display: flex; flex-direction: column; align-items: center; gap: 2.5vh; color: var(--texte); max-width: 94vw; }
+.legende-titre { font-size: min(2.4vh, 3.6vw); letter-spacing: .14em; text-transform: uppercase; color: var(--texte-doux); text-align: center; }
+.legende-tuiles { display: flex; flex-wrap: wrap; gap: 2.5vh 5vw; align-items: flex-start; justify-content: center; max-width: 94vw; }
 .tuile-legende { display: flex; flex-direction: column; align-items: center; gap: 1.6vh; }
-.tuile-legende .carre { width: 17vh; height: 17vh; border-radius: 2vh; display: flex; align-items: center; justify-content: center; }
+.tuile-legende .carre { width: min(17vh, 19vw); height: min(17vh, 19vw); border-radius: 2vh; display: flex; align-items: center; justify-content: center; }
 .tuile-legende .carre.sombre { background: #0B0C0D; border: 2px solid #23272b; }
-.tuile-legende .mot { font-size: 3.6vh; font-weight: 650; }
+.tuile-legende .mot { font-size: min(3.6vh, 4vw); font-weight: 650; text-align: center; line-height: 1.2; }
 .tuile-legende .reponse { width: 5vh; height: 5vh; display: flex; align-items: center; justify-content: center; }
 .legende.compacte { margin-top: 3vh; gap: 1.5vh; }
-.legende.compacte .carre { width: 12vh; height: 12vh; border-radius: 1.6vh; }
-.legende.compacte .mot { font-size: 2.6vh; }
+.legende.compacte .carre { width: min(12vh, 15vw); height: min(12vh, 15vw); border-radius: 1.6vh; }
+.legende.compacte .mot { font-size: min(2.6vh, 3.4vw); }
+/* En portrait, un mot long (« Fais l'inverse », « Arrière gauche ») passe sur
+   deux lignes sous sa tuile au lieu d'élargir toute la rangée. */
+@media (orientation: portrait) {
+  .tuile-legende { max-width: calc(min(17vh, 19vw) + 4vw); }
+  .legende.compacte .tuile-legende { max-width: calc(min(12vh, 15vw) + 4vw); }
+}
 .legende.compacte .reponse { width: 3.6vh; height: 3.6vh; }
 
 .voile {

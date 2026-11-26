@@ -40,9 +40,32 @@ temps en temps :
   quelque part où vous le retrouverez, par exemple dans un dossier
   « Réactivité » sur iCloud Drive.
 - Le bouton **Importer** recharge un fichier de ce type et restitue la
-  bibliothèque d'exercices à l'identique.
+  bibliothèque d'exercices à l'identique. Il **remplace** tous les exercices
+  de l'appareil par ceux du fichier : avant, l'app annonce combien
+  d'exercices sont sur l'appareil et dans le fichier, et demande
+  confirmation.
 
 Faites un export après chaque séance de réglage un peu longue.
+
+Les mises à jour de l'app ne touchent pas aux exercices : elles remplacent
+les fichiers de l'app, jamais sa mémoire.
+
+## Reprendre ses exercices sur un iPhone ou un autre iPad
+
+L'app fonctionne aussi sur iPhone (accueil sur une seule colonne) et sur les
+iPad plus petits, en paysage comme en portrait. Chaque appareil garde sa
+propre liste d'exercices : il n'y a pas de synchronisation automatique.
+
+1. Sur l'iPad, toucher **Exporter** et enregistrer le fichier dans Fichiers
+   (iCloud Drive) ou l'envoyer par AirDrop.
+2. Sur l'autre appareil, installer l'app (Safari, Partager, « Sur l'écran
+   d'accueil »), puis l'ouvrir depuis son icône.
+3. Toucher **Importer** et choisir le fichier.
+
+Le plus sûr est de garder l'iPad comme appareil principal : créer et régler
+les exercices dessus, puis refaire l'export et l'import après chaque
+changement. Un exercice créé seulement sur l'iPhone serait perdu au prochain
+import : l'exporter d'abord pour le garder.
 
 ## L'écran d'accueil et la légende
 

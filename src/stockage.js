@@ -131,7 +131,9 @@
       return JSON.stringify({ version: VERSION, exercices: exercices, exercicesEcartes: ecartes }, null, 2);
     }
 
-    function importer(json) {
+    // Lit et contrôle un fichier d'export, sans rien écrire. Lève les mêmes
+    // erreurs que importer().
+    function lireImport(json) {
       var d;
       try { d = JSON.parse(json); }
       catch (e) { throw new Error("Lecture impossible : ce fichier n'est pas un export de Réactivité."); }
@@ -146,6 +148,20 @@
           throw new Error("Exercice invalide dans le fichier : " + nomEx);
         }
       }
+      return d;
+    }
+
+    // L'import remplace toute la bibliothèque de l'appareil (26/11/2026) :
+    // l'écran d'accueil vérifie d'abord le fichier avec cette fonction, puis
+    // annonce combien d'exercices seront remplacés et demande confirmation,
+    // pour qu'un exercice créé seulement sur cet appareil ne disparaisse pas
+    // sans prévenir en passant d'un iPad à un iPhone.
+    function verifierImport(json) {
+      return lireImport(json).exercices.length;
+    }
+
+    function importer(json) {
+      var d = lireImport(json);
       var nouvelEtat = d.exercices.map(function (e) {
         if (!e.id) e.id = nouvelId();
         return e;
@@ -164,7 +180,7 @@
     return {
       lister: lister, obtenir: obtenir, enregistrer: enregistrer,
       supprimer: supprimer, dupliquer: dupliquer,
-      exporter: exporter, importer: importer, restaurerLivres: restaurerLivres,
+      exporter: exporter, verifierImport: verifierImport, importer: importer, restaurerLivres: restaurerLivres,
       nbEcartes: nbEcartes
     };
   }
