@@ -83,7 +83,8 @@
         dernierControle = controleTest;
         var pbs = controleTest();
         if (pbs.length) { unProblemeSignale = true; erreurs.textContent = pbs[0]; return; }
-        app.aller("exercice", { exercice: e });
+        // Le brouillon repart avec l'essai : quitter ramène ici, sans rien perdre.
+        app.aller("exercice", { exercice: e, brouillon: true });
       });
       var enregistrer = bouton("Enregistrer", "", function () {
         dernierControle = controleEnregistrement;

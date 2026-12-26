@@ -78,6 +78,10 @@ rythme et sa durée. Toucher la carte lance l'exercice ; le crayon ouvre ses
 réglages, la poubelle le supprime. Le dernier exercice lancé porte un liseré
 orange.
 
+Dans les réglages, **Tester** lance l'exercice sans l'enregistrer. En sortir
+ramène aux réglages, avec les changements en cours : il reste à toucher
+**Enregistrer** pour les garder.
+
 En code couleur, en conflit, en distracteur ou avec un stop, la **légende**
 s'affiche en grand pendant le décompte 3-2-1 et pendant le repos entre deux
 séries : ce que veut dire chaque couleur, avec les mots du patient (avant,

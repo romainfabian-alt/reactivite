@@ -36,7 +36,9 @@
   // `suite` : présent quand l'exercice fait partie d'un enchaînement (voir
   // ecran-enchainement.js). Il dit quoi faire à la fin et porte les boutons de
   // la pause ; le verrou de veille lui appartient, repos compris.
-  function afficher(racine, app, exercice, suite) {
+  // `brouillon` : essai lancé depuis les réglages (« Tester »). On y revient en
+  // quittant, sinon les changements pas encore enregistrés seraient perdus.
+  function afficher(racine, app, exercice, suite, brouillon) {
     var moteur = Moteur.creer(exercice, Date.now() % 100000);
     var legende = Legende.pour(exercice);
     var scene, zone, voile = null, boucle = null, origine = null, termine = false;
@@ -52,6 +54,13 @@
     scene.appendChild(zone);
     scene.onclick = basculerPause;
     racine.appendChild(scene);
+
+    function relancer() { app.aller("exercice", { exercice: exercice, brouillon: brouillon }); }
+    function sortir() {
+      if (brouillon) app.aller("reglages", { exercice: exercice });
+      else app.aller("liste", {});
+    }
+    var texteSortie = brouillon ? "Retour aux réglages" : "Retour à la liste";
 
     function poser(html) { zone.innerHTML = html; }
     function fondEcran(couleur) { scene.style.backgroundColor = Rendu.fond(couleur); }
@@ -172,7 +181,7 @@
         message.textContent = "Une erreur inattendue a arrêté l'exercice.";
         ecran.appendChild(titre);
         ecran.appendChild(message);
-        ecran.appendChild(bouton("Retour à la liste", function () { app.aller("liste", {}); }, "fantome"));
+        ecran.appendChild(bouton(texteSortie, sortir, "fantome"));
         racine.appendChild(ecran);
       } catch (erreurAffichage) {
         // Rien de plus à tenter : la boucle est déjà arrêtée, on ne la
@@ -205,12 +214,8 @@
         racine.appendChild(voile);
         return;
       }
-      voile.appendChild(bouton("Recommencer", function () {
-        app.aller("exercice", { exercice: exercice });
-      }));
-      voile.appendChild(bouton("Quitter", function () {
-        app.aller("liste", {});
-      }, "fantome"));
+      voile.appendChild(bouton("Recommencer", relancer));
+      voile.appendChild(bouton(brouillon ? texteSortie : "Quitter", sortir, "fantome"));
       racine.appendChild(voile);
     }
 
@@ -251,8 +256,8 @@
       bilan.textContent = ev.series + (ev.series > 1 ? " séries" : " série") +
                           " · " + ev.stimuli + " stimuli";
       fin.appendChild(titre); fin.appendChild(bilan);
-      fin.appendChild(bouton("Refaire", function () { app.aller("exercice", { exercice: exercice }); }));
-      fin.appendChild(bouton("Retour à la liste", function () { app.aller("liste", {}); }, "fantome"));
+      fin.appendChild(bouton("Refaire", relancer));
+      fin.appendChild(bouton(texteSortie, sortir, "fantome"));
       racine.appendChild(fin);
     }
 
