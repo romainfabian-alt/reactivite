@@ -6,6 +6,7 @@
     veille: global.Veille.creer(),
     apparence: global.Apparence.creer(global),
     aller: aller,
+    echec: afficherErreurNavigation,
     racine: function () { return racine; }
   };
 
@@ -39,6 +40,8 @@
       if (nom === "liste")         demonterEcranCourant = global.EcranListe.afficher(racine, app) || null;
       else if (nom === "reglages") demonterEcranCourant = global.EcranReglages.afficher(racine, app, parametres.exercice) || null;
       else if (nom === "exercice") demonterEcranCourant = global.EcranExercice.afficher(racine, app, parametres.exercice) || null;
+      else if (nom === "composer") demonterEcranCourant = global.EcranComposer.afficher(racine, app, parametres.enchainement) || null;
+      else if (nom === "enchainement") demonterEcranCourant = global.EcranEnchainement.afficher(racine, app, parametres.enchainement, parametres.brouillon) || null;
     } catch (erreur) {
       afficherErreurNavigation(erreur);
     }

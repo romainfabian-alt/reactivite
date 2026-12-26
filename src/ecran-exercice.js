@@ -29,10 +29,14 @@
       // Sans tuile, le titre EST la consigne (« Suis l'écran, pas la voix ») :
       // il passe en grand, lisible à 3 mètres comme les tuiles.
       (legende.titre ? '<div class="legende-titre' + (tuiles ? "" : " seule") + '">' + legende.titre + "</div>" : "") +
+      (legende.voix ? '<div class="haut-parleur">' + global.EcranListe.ICONES.voix + "</div>" : "") +
       (tuiles ? '<div class="legende-tuiles">' + tuiles + "</div>" : "") + "</div>";
   }
 
-  function afficher(racine, app, exercice) {
+  // `suite` : présent quand l'exercice fait partie d'un enchaînement (voir
+  // ecran-enchainement.js). Il dit quoi faire à la fin et porte les boutons de
+  // la pause ; le verrou de veille lui appartient, repos compris.
+  function afficher(racine, app, exercice, suite) {
     var moteur = Moteur.creer(exercice, Date.now() % 100000);
     var legende = Legende.pour(exercice);
     var scene, zone, voile = null, boucle = null, origine = null, termine = false;
@@ -189,10 +193,18 @@
       app.audio.silence();
       voile = document.createElement("div");
       voile.className = "voile";
+      if (suite) enteteSuite(voile, maintenant);
       voile.appendChild(bouton("Reprendre", function () {
         fermerVoile();
         moteur.reprendre(performance.now() - origine);
       }));
+      if (suite) {
+        voile.appendChild(bouton("Refaire cet exercice", suite.surRefaire, "fantome"));
+        voile.appendChild(bouton(suite.rang < suite.total ? "Passer au suivant" : "Terminer ici", suite.surPasser, "fantome"));
+        voile.appendChild(bouton("Quitter l'enchaînement", suite.surQuitter, "fantome"));
+        racine.appendChild(voile);
+        return;
+      }
       voile.appendChild(bouton("Recommencer", function () {
         app.aller("exercice", { exercice: exercice });
       }));
@@ -202,6 +214,20 @@
       racine.appendChild(voile);
     }
 
+    // « Exercice 3 sur 4 · Code couleur · série 1 sur 2 » : où on en est, pour
+    // le kiné qui décide de passer ou de refaire.
+    function enteteSuite(voile, maintenant) {
+      var etat = moteur.etat(maintenant);
+      var serie = etat.phase === "serie" ? etat.serie : Math.min(etat.serie + 1, exercice.series);
+      var titre = document.createElement("h2");
+      titre.textContent = "Pause";
+      var ou = document.createElement("div");
+      ou.className = "bilan";
+      ou.textContent = "Exercice " + suite.rang + " sur " + suite.total + " · " + global.Enchainement.nomCourt(exercice.nom) +
+        " · série " + serie + " sur " + exercice.series;
+      voile.appendChild(titre); voile.appendChild(ou);
+    }
+
     function fermerVoile() {
       if (voile) { voile.remove(); voile = null; }
     }
@@ -209,6 +235,7 @@
     function terminer(ev) {
       termine = true;
       app.audio.silence();
+      if (suite) { suite.surFin(ev); return; }
       app.veille.relacher();
       // La scène et son gestionnaire de clic n'ont plus lieu d'être sous
       // l'écran de fin : ils sont retirés plutôt que juste vidés, pour ne
@@ -239,7 +266,7 @@
     function nettoyer() {
       termine = true;
       if (boucle) cancelAnimationFrame(boucle);
-      app.veille.relacher();
+      if (!suite) app.veille.relacher();
       app.audio.silence();
       racine.innerHTML = "";
     }
@@ -257,5 +284,5 @@
     return nettoyer; // rendu au routeur, qui l'appellera avant le prochain écran
   }
 
-  global.EcranExercice = { afficher: afficher };
+  global.EcranExercice = { afficher: afficher, legendeHTML: legendeHTML };
 })(typeof globalThis !== "undefined" ? globalThis : this);

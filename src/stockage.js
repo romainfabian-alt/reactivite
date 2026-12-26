@@ -1,6 +1,7 @@
 (function (global) {
   var Modele = (typeof require !== "undefined") ? require("./modele.js") : global.Modele;
   var Livres = (typeof require !== "undefined") ? require("./exercices-livres.js") : global.ExercicesLivres;
+  var Enchainement = (typeof require !== "undefined") ? require("./enchainement.js") : global.Enchainement;
 
   var CLE = "reactivite.bibliotheque";
   // Clé distincte, jamais touchée par ecrire() : un exercice écarté au
@@ -8,6 +9,9 @@
   // est rangé au lieu d'être perdu. Voir le commentaire de charger() et la
   // note dans CLAUDE.md.
   var CLE_ECARTES = "reactivite.bibliotheque.ecartes";
+  // Les enchaînements (26/12/2026) ont leur propre clé : la bibliothèque
+  // garde exactement le format lu par les versions précédentes.
+  var CLE_ENCHAINEMENTS = "reactivite.enchainements";
   var VERSION = 1;
 
   function copie(o) { return JSON.parse(JSON.stringify(o)); }
@@ -15,6 +19,7 @@
   function creer(magasin) {
     var ecartes = []; // rempli par charger(), jamais réécrit par ecrire()
     var exercices = charger();
+    var enchainements = chargerEnchainements();
 
     function ecartesDejaConnus() {
       try {
@@ -68,6 +73,26 @@
       }
     }
 
+    function chargerEnchainements() {
+      try {
+        var d = JSON.parse(magasin.getItem(CLE_ENCHAINEMENTS));
+        if (!d || !Array.isArray(d.enchainements)) return [];
+        return d.enchainements.filter(function (x) { return Enchainement.valider(x).length === 0; });
+      } catch (e) {
+        return []; // absents (première ouverture de la v12) ou illisibles : l'app s'ouvre quand même
+      }
+    }
+
+    // Même règle que ecrire() : visible en mémoire seulement si le disque a accepté.
+    function ecrireEnchainements(nouvelEtat) {
+      try {
+        magasin.setItem(CLE_ENCHAINEMENTS, JSON.stringify({ version: VERSION, enchainements: nouvelEtat }));
+      } catch (e) {
+        throw new Error("Enregistrement impossible : la mémoire de l'appareil est pleine.");
+      }
+      enchainements = nouvelEtat;
+    }
+
     // Écrit un nouvel état sur le disque et ne le rend visible en mémoire que
     // si l'écriture a réussi. Si `ecrire()` levait après avoir déjà remplacé
     // `exercices`, l'écran rafraîchi montrerait un travail qui n'a en réalité
@@ -82,8 +107,8 @@
       exercices = nouvelEtat;
     }
 
-    function nouvelId() {
-      return "ex-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36);
+    function nouvelId(prefixe) {
+      return (prefixe || "ex-") + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36);
     }
 
     function lister()      { return copie(exercices); }
@@ -122,13 +147,36 @@
 
     function nbEcartes() { return ecartes.length; }
 
+    function listerEnchainements() { return copie(enchainements); }
+
+    function enregistrerEnchainement(enchainement) {
+      var erreurs = Enchainement.valider(enchainement);
+      if (erreurs.length) throw new Error(erreurs[0]);
+      var x = copie(enchainement);
+      if (!x.id) x.id = nouvelId("en-");
+      var nouvelEtat = enchainements.slice(), remplace = false;
+      for (var i = 0; i < nouvelEtat.length; i++) {
+        if (nouvelEtat[i].id === x.id) { nouvelEtat[i] = x; remplace = true; break; }
+      }
+      if (!remplace) nouvelEtat.push(x);
+      ecrireEnchainements(nouvelEtat);
+      return copie(x);
+    }
+
+    function supprimerEnchainement(id) {
+      ecrireEnchainements(enchainements.filter(function (x) { return x.id !== id; }));
+    }
+
     // Les exercices écartés voyagent avec l'export : c'est le moyen le plus
     // simple de les rendre récupérables (le kiné corrige le fichier à la
     // main puis réimporte), sans construire un second écran ni un second
     // bouton juste pour ça. importer() ignore ce champ en lecture, ce qui
     // garde le format rétrocompatible avec un export produit avant ce lot.
+    // `enchainements` suit le même principe : un appareil resté en v11 ignore
+    // ce champ et importe les exercices normalement.
     function exporter() {
-      return JSON.stringify({ version: VERSION, exercices: exercices, exercicesEcartes: ecartes }, null, 2);
+      return JSON.stringify({ version: VERSION, exercices: exercices, exercicesEcartes: ecartes,
+                              enchainements: enchainements }, null, 2);
     }
 
     // Lit et contrôle un fichier d'export, sans rien écrire. Lève les mêmes
@@ -148,6 +196,17 @@
           throw new Error("Exercice invalide dans le fichier : " + nomEx);
         }
       }
+      // Absent d'un export antérieur au 26/12/2026 : ce n'est pas une erreur.
+      if (d.enchainements !== undefined) {
+        if (!Array.isArray(d.enchainements)) {
+          throw new Error("Format inattendu : ce fichier n'est pas un export de Réactivité.");
+        }
+        d.enchainements.forEach(function (x) {
+          if (Enchainement.valider(x).length) {
+            throw new Error("Enchaînement invalide dans le fichier : " + ((x && typeof x === "object" && x.nom) || "sans nom"));
+          }
+        });
+      }
       return d;
     }
 
@@ -160,13 +219,33 @@
       return lireImport(json).exercices.length;
     }
 
+    // Nombre d'enchaînements du fichier, ou null pour un ancien export qui
+    // n'en parle pas : ceux de l'appareil sont alors gardés.
+    function enchainementsImport(json) {
+      var d = lireImport(json);
+      return d.enchainements === undefined ? null : d.enchainements.length;
+    }
+
     function importer(json) {
       var d = lireImport(json);
       var nouvelEtat = d.exercices.map(function (e) {
         if (!e.id) e.id = nouvelId();
         return e;
       });
+      var avant = exercices;
       ecrire(nouvelEtat);
+      if (d.enchainements === undefined) return;
+      try {
+        ecrireEnchainements(d.enchainements.map(function (x) {
+          if (!x.id) x.id = nouvelId("en-");
+          return x;
+        }));
+      } catch (e) {
+        // Tout ou rien : un import à moitié fait remplacerait les exercices en
+        // annonçant un échec.
+        ecrire(avant);
+        throw e;
+      }
     }
 
     function restaurerLivres() {
@@ -180,12 +259,15 @@
     return {
       lister: lister, obtenir: obtenir, enregistrer: enregistrer,
       supprimer: supprimer, dupliquer: dupliquer,
-      exporter: exporter, verifierImport: verifierImport, importer: importer, restaurerLivres: restaurerLivres,
+      exporter: exporter, verifierImport: verifierImport, enchainementsImport: enchainementsImport,
+      importer: importer, restaurerLivres: restaurerLivres,
+      listerEnchainements: listerEnchainements, enregistrerEnchainement: enregistrerEnchainement,
+      supprimerEnchainement: supprimerEnchainement,
       nbEcartes: nbEcartes
     };
   }
 
-  var Stockage = { creer: creer, CLE: CLE };
+  var Stockage = { creer: creer, CLE: CLE, CLE_ENCHAINEMENTS: CLE_ENCHAINEMENTS };
   if (typeof module !== "undefined" && module.exports) module.exports = Stockage;
   else global.Stockage = Stockage;
 })(typeof globalThis !== "undefined" ? globalThis : this);

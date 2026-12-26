@@ -37,7 +37,29 @@
     return { titre: titre, tuiles: tuiles };
   }
 
-  var Legende = { pour: pour, mot: mot };
+  // L'annonce de l'exercice suivant, dans un enchaînement (26/12/2026) : la
+  // légende ci-dessus, complétée d'une consigne pour les exercices qui n'en
+  // ont pas. Textes validés par Romain le 26/12/2026. Jamais null. `voix`
+  // demande le dessin du haut-parleur.
+  function annonce(e) {
+    var l = pour(e) || { titre: "", tuiles: [] };
+    var sansEcran = !!(e.son && e.son.voix && e.son.audioSeul);
+    // En code couleur à la voix, la correspondance reste indispensable : le
+    // patient entend « rouge » et doit savoir où aller.
+    if (sansEcran && !(e.mode === "mixte" && e.regle === "code")) {
+      return { titre: "Écoute la voix", voix: true, tuiles: l.tuiles.filter(function (t) { return t.type === "stop"; }) };
+    }
+    if (!l.titre && e.mode === "directions") l.titre = "Suis la flèche";
+    if (!l.titre && e.mode === "couleurs") {
+      l.titre = "Écoute la consigne de ton kiné";
+      l.tuiles = e.couleurs.map(function (c) {
+        return { type: "couleur", couleur: c, forme: "couleur", mot: "" };
+      }).concat(l.tuiles);
+    }
+    return l;
+  }
+
+  var Legende = { pour: pour, annonce: annonce, mot: mot };
   if (typeof module !== "undefined" && module.exports) module.exports = Legende;
   else global.Legende = Legende;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -4,7 +4,7 @@ Générateur de stimuli visuels (flèches, couleurs, go / no-go) pour le travail
 de la réactivité en kinésithérapie du sport. L'app est posée sur l'iPad,
 face au patient : c'est lui qui regarde l'écran, pas lui qui le touche.
 Elle ne conserve **aucune donnée patient et aucun historique de séance**,
-seuls les exercices eux-mêmes (leurs réglages) sont mémorisés.
+seuls les exercices et les enchaînements (leurs réglages) sont mémorisés.
 
 ## Installer sur l'iPad
 
@@ -45,6 +45,10 @@ temps en temps :
   d'exercices sont sur l'appareil et dans le fichier, et demande
   confirmation.
 
+Le fichier contient aussi les enchaînements. Un fichier exporté avant leur
+arrivée (décembre 2026) s'importe toujours : il remplace les exercices, et les
+enchaînements de l'appareil sont gardés.
+
 Faites un export après chaque séance de réglage un peu longue.
 
 Les mises à jour de l'app ne touchent pas aux exercices : elles remplacent
@@ -78,6 +82,34 @@ En code couleur, en conflit, en distracteur ou avec un stop, la **légende**
 s'affiche en grand pendant le décompte 3-2-1 et pendant le repos entre deux
 séries : ce que veut dire chaque couleur, avec les mots du patient (avant,
 arrière, gauche, droite). Il n'a plus à retenir une consigne orale.
+
+## Enchaîner plusieurs exercices
+
+**+ Enchaînement**, en haut de l'accueil, range plusieurs exercices à la suite
+pour les lancer d'une seule touche. Vous lui donnez un nom, vous ajoutez au
+moins deux exercices, vous les rangez avec les flèches. Le nombre de séries se
+règle ici sans rien changer à l'exercice d'origine. Un seul repos vaut pour
+tout l'enchaînement : 30 s au départ, de 10 s à 3 min. **Tester** le lance sans
+l'enregistrer.
+
+Les enchaînements sont rangés en haut de l'accueil, avec l'étiquette
+« New » à côté de leur nom.
+
+Pendant l'enchaînement :
+
+- avant chaque exercice, l'écran annonce en grand son nom, sa consigne et le
+  temps qui reste (10 s avant le premier, le repos choisi avant les suivants) ;
+- l'exercice suivant part tout seul, avec un signal sonore trois secondes
+  avant ;
+- toucher l'écran pendant l'annonce arrête le temps et garde la consigne
+  affichée : reprendre, partir maintenant, refaire le précédent, passer cet
+  exercice ou quitter ;
+- toucher l'écran pendant un exercice le met en pause : reprendre, refaire cet
+  exercice, passer au suivant ou quitter.
+
+Un enchaînement quitté repart du début : l'appli ne retient pas où le patient
+s'est arrêté. Si un exercice utilisé est supprimé, l'appli prévient avant, puis
+l'enchaînement se fait sans lui.
 
 ## Aux couleurs du cabinet
 
@@ -252,6 +284,11 @@ Safari sur l'iPad pour l'installer (voir plus haut).
       « Directions — la voix dit une autre direction » : la consigne
       « Suis l'écran, pas la voix » s'affiche au décompte, la voix dit le
       plus souvent autre chose que l'écran, parfois la même chose
+- [ ] Créer un enchaînement de trois ou quatre exercices, le lancer et le
+      laisser aller au bout sans toucher l'iPad : chaque annonce (nom,
+      consigne, temps restant) se lit à 3 mètres, et l'écran ne s'éteint pas
+- [ ] Le relancer, toucher l'écran pendant une annonce : le temps s'arrête, la
+      consigne reste affichée, puis « Reprendre le repos » le fait repartir
 - [ ] Verrouiller l'orientation de l'iPad en mode paysage (le rond avec la
       flèche dans le Centre de contrôle) et vérifier que l'app reste bien
       affichée en paysage

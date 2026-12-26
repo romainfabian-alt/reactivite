@@ -128,7 +128,9 @@ h1, h2 { font-family: var(--titres); font-weight: 800; letter-spacing: -.02em; }
   .page, .page.accueil { padding-left: 16px; padding-right: 16px; }
   .grille-ex { grid-template-columns: minmax(0, 1fr); }
   .accueil .entete { flex-wrap: wrap; row-gap: 14px; }
-  .accueil .entete .bouton { flex: 1 0 100%; }
+  /* « + Enchaînement » et « + Nouvel exercice » côte à côte (26/12/2026). */
+  .accueil .entete { column-gap: 10px; }
+  .accueil .entete .bouton { flex: 1 1 40%; padding: 14px 6px; white-space: nowrap; font-size: 16px; }
   .outils-bas { justify-content: center; }
   .affichage { margin-right: 0; width: 100%; justify-content: center; margin-bottom: 6px; }
 }
@@ -271,4 +273,117 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   background: var(--fond); color: var(--texte); border: 1px solid var(--bordure);
   border-radius: 10px; padding: 12px; font: 13px/1.4 ui-monospace, "SFMono-Regular", Menlo, monospace;
   resize: vertical;
+}
+
+/* ---------------------------------------------------------------- Enchaînements (26/12/2026) */
+
+.titre-section { font-size: 20px; margin: 0 0 12px; }
+.titre-section.suite { margin-top: 28px; }
+.grille-suites { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.carte-suite { background: var(--carte); border: 1px solid var(--bordure); border-radius: 10px; padding: 16px 10px 16px 18px;
+  display: flex; gap: 12px; cursor: pointer; }
+.carte-suite:active { background: var(--carte-haut); }
+.carte-suite.recente { border-color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
+.carte-suite .gauche { flex: 1; min-width: 0; }
+.carte-suite .droite { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; }
+.carte-suite .nom { margin: 0 0 3px; font-size: 20px; line-height: 1.2; letter-spacing: -.01em; overflow-wrap: anywhere; }
+/* « New » : distingue un enchaînement d'un exercice simple. */
+.etiquette { display: inline-block; vertical-align: 3px; margin-left: 4px; padding: 2px 8px; border-radius: 999px;
+  background: var(--accent); color: var(--sur-accent); font: 700 12px/1.3 "Inter", system-ui, sans-serif; letter-spacing: 0; }
+.carte-suite .details { color: var(--texte-doux); font-size: 14px; margin-bottom: 14px; font-variant-numeric: tabular-nums; }
+.carte-suite .icones { display: flex; margin-top: -8px; }
+.carte-suite .icone, .etape .icone, .ajout .icone { width: 44px; height: 44px; display: inline-flex; align-items: center;
+  justify-content: center; color: var(--texte-doux); border-radius: 10px; flex: none; padding: 0; }
+.carte-suite .icone svg, .etape .icone svg, .ajout .icone svg { width: 20px; height: 20px; fill: none; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.carte-suite .lancer { width: 48px; height: 48px; border-radius: 50%; background: var(--accent); margin-right: 8px;
+  display: flex; align-items: center; justify-content: center; }
+.carte-suite .lancer svg { width: 22px; height: 22px; fill: var(--sur-accent); }
+.fil { display: flex; flex-wrap: wrap; gap: 6px; }
+.fil .apercu { width: 44px; height: 44px; border-radius: 9px; }
+.petit .apercu { width: 48px; height: 48px; border-radius: 10px; }
+.fil .apercu.quatre, .petit .apercu.quatre { grid-template-columns: 14px 14px; grid-template-rows: 14px 14px; gap: 3px; }
+.fil .apercu.quatre span, .petit .apercu.quatre span { border-radius: 3px; }
+.fil .apercu.voix svg, .petit .apercu.voix svg { width: 26px; height: 26px; }
+
+/* Composer : l'ordre à gauche, les exercices à ajouter à droite. */
+.page.composer { max-width: 1240px; padding-bottom: 0; }
+.retour { min-width: 44px; min-height: 44px; font-size: 22px; display: inline-flex; align-items: center; justify-content: center; }
+.champ.sans-marge { padding-top: 0; }
+.deux { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 6px; }
+.bloc { background: var(--carte); border: 1px solid var(--bordure); border-radius: 10px; }
+.etape { display: flex; align-items: center; gap: 10px; padding: 10px 6px 10px 16px; }
+.ajout { display: flex; align-items: center; gap: 12px; padding: 9px 6px 9px 14px; }
+.etape + .etape, .ajout + .ajout { border-top: 1px solid var(--bordure); }
+.etape .rang { font-family: var(--titres); font-weight: 800; font-size: 20px; min-width: 20px; flex: none; }
+.etape .infos, .ajout .infos { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.etape .infos b, .ajout .infos b { display: block; line-height: 1.25; }
+.etape .infos span, .ajout .infos span { color: var(--texte-doux); font-size: 13px; font-variant-numeric: tabular-nums; }
+.etape .fleches { display: flex; }
+.etape .icone:disabled, .pas button:disabled { opacity: .28; cursor: default; }
+.ajout .icone { color: var(--texte); }
+.pas { display: inline-flex; align-items: center; border: 1px solid var(--bordure); border-radius: 10px; flex: none; }
+.pas button { width: 44px; height: 44px; font-size: 22px; line-height: 1; padding: 0; }
+.pas output { min-width: 66px; text-align: center; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+.bas-composer { padding: 4px 18px; margin-top: 12px; }
+.bas-composer .valeur { font-family: var(--titres); font-weight: 800; font-size: 24px; font-variant-numeric: tabular-nums; }
+.vide-suite { padding: 26px 18px; color: var(--texte-doux); }
+.bas-fixe { position: sticky; bottom: 0; margin-top: 12px; background: linear-gradient(transparent, var(--fond) 14px); }
+.bas-fixe .barre-bas { position: static; background: none; }
+.bas-fixe .erreur { padding: 14px 0 0; }
+.bas-fixe .erreur:empty { display: none; }
+
+/* L'annonce entre deux exercices : fond noir, le nom, la consigne et le temps
+   lisibles à trois mètres. Tailles calées sur le plus petit de vh et vw. */
+.annonce { flex-direction: column; justify-content: space-evenly; text-align: center; color: var(--texte);
+  padding: max(3vh, env(safe-area-inset-top, 0px)) max(3vw, env(safe-area-inset-right, 0px))
+           max(3vh, env(safe-area-inset-bottom, 0px)) max(3vw, env(safe-area-inset-left, 0px)); }
+.annonce-tete { max-width: 100%; }
+.annonce-rang { font-size: min(4.6vh, 5vw); font-weight: 700; color: var(--texte-doux); }
+.annonce-nom { font-family: var(--titres); font-weight: 800; letter-spacing: -.02em; font-size: min(12vh, 12vw); line-height: 1.02;
+  margin-top: 1vh; overflow-wrap: anywhere; }
+/* Un nom long donné par le kiné : deux lignes au plus, jamais la consigne poussée hors de l'écran. */
+.annonce-nom.long { font-size: min(7vh, 8vw); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.annonce .legende { gap: 2.4vh; }
+.annonce .legende-titre { font-size: min(5vh, 5.4vw); letter-spacing: 0; text-transform: none; color: var(--texte); font-weight: 700; line-height: 1.15; }
+.annonce .legende-titre.seule { font-size: min(10vh, 11vw); font-weight: 800; line-height: 1.05; }
+.annonce .legende-tuiles { gap: 2.5vh 4vw; }
+.annonce .tuile-legende { max-width: 27vw; }
+.annonce .tuile-legende .carre { width: min(20vh, 20vw); height: min(20vh, 20vw); }
+.annonce .tuile-legende .mot { font-size: min(5.6vh, 5.4vw); line-height: 1.05; }
+.annonce .tuile-legende .mot:empty { display: none; }
+.annonce .tuile-legende .reponse { width: min(7vh, 8vw); height: min(7vh, 8vw); }
+.annonce .haut-parleur svg { width: min(22vh, 34vw); height: min(22vh, 34vw); display: block; fill: none; stroke: #F2EFE9;
+  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* Plus de quatre tuiles (six couleurs, un stop) : plus petites, pour que tout tienne. */
+.annonce.dense .tuile-legende { max-width: 20vw; }
+.annonce.dense .tuile-legende .carre { width: min(13vh, 13vw); height: min(13vh, 13vw); }
+.annonce.dense .tuile-legende .mot { font-size: min(4vh, 4.2vw); }
+.annonce-dans { display: flex; align-items: baseline; justify-content: center; gap: 2vw; font-size: min(4.6vh, 5vw); font-weight: 700; color: var(--texte-doux); }
+.annonce-dans b { font-family: var(--titres); font-weight: 800; font-size: min(17vh, 26vw); line-height: .9; color: var(--texte); font-variant-numeric: tabular-nums; }
+.annonce .commandes { display: none; flex-wrap: wrap; gap: 10px; justify-content: center; }
+/* Écran touché : le temps s'efface un peu, la consigne reste, les boutons arrivent. */
+.annonce.figee .commandes { display: flex; }
+.annonce.figee .annonce-nom:not(.long) { font-size: min(10vh, 11vw); }
+.annonce.figee .annonce-dans b { font-size: min(9vh, 14vw); color: var(--texte-doux); }
+.annonce.figee .haut-parleur svg { width: min(13vh, 24vw); height: min(13vh, 24vw); }
+/* iPhone couché : les boutons prennent moins de hauteur (44 px, le minimum au doigt), la consigne reste entière. */
+@media (max-height: 500px) {
+  .annonce .commandes { gap: 8px; }
+  .annonce .commandes .bouton { min-height: 44px; padding: 6px 12px; font-size: 14px; }
+  .annonce.figee .tuile-legende .carre { width: 15vh; height: 15vh; }
+  .annonce.figee.dense .tuile-legende .carre { width: 11vh; height: 11vh; }
+}
+
+@media (max-width: 1000px) { .deux { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  .grille-suites { grid-template-columns: minmax(0, 1fr); }
+  /* Une étape sur deux lignes : le nom et la croix, puis séries et flèches. */
+  .etape { flex-wrap: wrap; }
+  .etape .infos { flex: 1 1 150px; }
+  .etape .oter { order: 1; }
+  .etape .coupe { flex-basis: 100%; order: 2; }
+  .etape .pas { order: 3; margin-left: 30px; }
+  .etape .fleches { order: 4; margin-left: auto; }
+  .annonce .commandes .bouton { flex: 1 1 40%; padding: 10px; }
 }

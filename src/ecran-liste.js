@@ -1,6 +1,7 @@
 (function (global) {
   var Modele = global.Modele;
   var Rendu = global.Rendu;
+  var Enchainement = global.Enchainement;
 
   var filtreActif = "tous";
 
@@ -18,6 +19,10 @@
   var ICONES = {
     crayon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>',
     poubelle: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
+    haut: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+    bas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+    croix: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     jouer: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
     voix: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.3a8 8 0 0 1 0 11.4"/></svg>'
   };
@@ -45,9 +50,10 @@
   }
 
   function afficher(racine, app) {
-    var exercices;
+    var exercices, enchainements;
     try {
       exercices = app.stockage.lister();
+      enchainements = app.stockage.listerEnchainements();
     } catch (erreur) {
       afficherErreur(racine, erreur, app);
       return;
@@ -65,6 +71,11 @@
       '<div class="titres"><div class="cabinet">Kiné Sport Tignes</div><h1>Réactivité</h1></div>' +
       '<span class="compte"></span><span class="espace"></span>';
     entete.querySelector(".compte").textContent = exercices.length + (exercices.length > 1 ? " exercices" : " exercice");
+    var enchainer = document.createElement("button");
+    enchainer.className = "bouton fantome";
+    enchainer.textContent = "+ Enchaînement";
+    enchainer.onclick = function () { app.aller("composer", { enchainement: Enchainement.defaut() }); };
+    entete.appendChild(enchainer);
     var plus = document.createElement("button");
     plus.className = "bouton";
     plus.textContent = "+ Nouvel exercice";
@@ -79,6 +90,18 @@
     var nbEcartes = 0;
     try { nbEcartes = app.stockage.nbEcartes(); } catch (erreur) { nbEcartes = 0; }
     if (nbEcartes > 0) page.appendChild(avisEcartes(nbEcartes));
+
+    // Les enchaînements en tête (26/12/2026). Tant qu'il n'y en a aucun,
+    // l'accueil reste celui d'avant, titres de section compris.
+    var dernier = dernierLance();
+    if (enchainements.length) {
+      page.appendChild(titreSection("Enchaînements"));
+      var suites = document.createElement("div");
+      suites.className = "grille-suites";
+      enchainements.forEach(function (x) { suites.appendChild(carteEnchainement(x, exercices, racine, app, x.id === dernier)); });
+      page.appendChild(suites);
+      page.appendChild(titreSection("Exercices", true));
+    }
 
     // Le filtre n'apparaît qu'au-delà de six exercices : en dessous, il occupe
     // de la place sans rien résoudre.
@@ -104,7 +127,6 @@
 
     var grille = document.createElement("div");
     grille.className = "grille-ex";
-    var dernier = dernierLance();
     visibles.forEach(function (e) { grille.appendChild(carte(e, racine, app, e.id === dernier)); });
     if (visibles.length) page.appendChild(grille);
 
@@ -202,7 +224,7 @@
     poubelle.innerHTML = ICONES.poubelle;
     poubelle.onclick = function (ev) {
       ev.stopPropagation();
-      if (confirm("Supprimer « " + e.nom + " » ?")) {
+      if (confirm("Supprimer « " + e.nom + " » ?" + avisEnchainements(app, e.id))) {
         try {
           app.stockage.supprimer(e.id);
           afficher(racine, app);
@@ -214,6 +236,74 @@
       }
     };
 
+    var icones = c.querySelector(".icones");
+    icones.appendChild(crayon); icones.appendChild(poubelle);
+    return c;
+  }
+
+  function titreSection(texte, suite) {
+    var h = document.createElement("h2");
+    h.className = "titre-section" + (suite ? " suite" : "");
+    h.textContent = texte;
+    return h;
+  }
+
+  // Un exercice supprimé reste nommé dans l'enchaînement, qui le saute : le
+  // kiné le sait avant de confirmer.
+  function avisEnchainements(app, idExercice) {
+    var noms = Enchainement.utilisant(app.stockage.listerEnchainements(), idExercice);
+    if (!noms.length) return "";
+    var liste = noms.map(function (n) { return "« " + n + " »"; }).join(", ");
+    return "\n\n" + (noms.length > 1 ? "Les enchaînements " + liste + " l'utilisent : ils se feront sans lui."
+                                    : "L'enchaînement " + liste + " l'utilise : il se fera sans lui.");
+  }
+
+  // La carte d'un enchaînement : l'étiquette « New » (demandée par Romain le
+  // 26/12/2026) la distingue d'un exercice simple. Une touche lance tout.
+  function carteEnchainement(x, exercices, racine, app, recente) {
+    var prets = Enchainement.resoudre(x, exercices);
+    var manquants = Enchainement.nbManquants(x, exercices);
+    var c = document.createElement("div");
+    c.className = "carte-suite" + (recente ? " recente" : "");
+    c.setAttribute("role", "button");
+    c.setAttribute("tabindex", "0");
+    c.setAttribute("aria-label", (prets.length ? "Lancer l'enchaînement " : "Modifier l'enchaînement ") + x.nom);
+    // Plus aucun exercice à lancer : la carte ouvre la composition.
+    var lancer = function () {
+      if (!prets.length) { app.aller("composer", { enchainement: x }); return; }
+      noterLance(x.id);
+      app.aller("enchainement", { enchainement: x });
+    };
+    c.onclick = lancer;
+    c.onkeydown = function (ev) {
+      if (ev.target === c && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); lancer(); }
+    };
+
+    c.innerHTML = '<div class="gauche"><h2 class="nom"><span class="texte-nom"></span> <span class="etiquette">New</span></h2>' +
+      '<div class="details"></div><div class="fil">' + prets.map(apercu).join("") + "</div></div>" +
+      '<div class="droite"><div class="icones"></div><span class="lancer">' + ICONES.jouer + "</span></div>";
+    c.querySelector(".texte-nom").textContent = x.nom;
+    c.querySelector(".details").textContent = nbExercices(prets.length) + " · " +
+      Enchainement.texteDuree(Enchainement.duree(x, exercices)) + " · " +
+      ("repos " + Enchainement.texteSecondes(x.repos)).replace(/ /g, "\u00a0") + // jamais « repos » seul en bout de ligne
+      (manquants ? " · " + manquants + (manquants > 1 ? " supprimés" : " supprimé") : "");
+
+    var crayon = document.createElement("button");
+    crayon.className = "icone";
+    crayon.setAttribute("aria-label", "Modifier " + x.nom);
+    crayon.innerHTML = ICONES.crayon;
+    crayon.onclick = function (ev) { ev.stopPropagation(); app.aller("composer", { enchainement: x }); };
+
+    var poubelle = document.createElement("button");
+    poubelle.className = "icone";
+    poubelle.setAttribute("aria-label", "Supprimer " + x.nom);
+    poubelle.innerHTML = ICONES.poubelle;
+    poubelle.onclick = function (ev) {
+      ev.stopPropagation();
+      if (!confirm("Supprimer l'enchaînement « " + x.nom + " » ?\n\nSes exercices restent dans la liste.")) return;
+      try { app.stockage.supprimerEnchainement(x.id); afficher(racine, app); }
+      catch (err) { alert(err.message); }
+    };
     var icones = c.querySelector(".icones");
     icones.appendChild(crayon); icones.appendChild(poubelle);
     return c;
@@ -248,7 +338,9 @@
           // erreur sans poser de question inutile.
           var nbFichier = app.stockage.verifierImport(lecteur.result);
           var nbActuels = app.stockage.lister().length;
-          if (!confirm(messageImport(nbActuels, nbFichier))) return;
+          var suitesFichier = app.stockage.enchainementsImport(lecteur.result);
+          var suitesActuelles = app.stockage.listerEnchainements().length;
+          if (!confirm(messageImport(nbActuels, nbFichier, suitesActuelles, suitesFichier))) return;
           app.stockage.importer(lecteur.result);
           afficher(racine, app);
         }
@@ -307,11 +399,18 @@
 
   function nbExercices(n) { return n + (n > 1 ? " exercices" : " exercice"); }
 
-  function messageImport(nbActuels, nbFichier) {
-    return "L'import remplace tous les exercices de cet appareil par ceux du fichier.\n\n" +
-      "Sur cet appareil : " + nbExercices(nbActuels) + "\n" +
-      "Dans le fichier : " + nbExercices(nbFichier) + "\n\n" +
-      "Un exercice créé seulement sur cet appareil sera perdu : exportez-le d'abord pour le garder.\n\n" +
+  function nbSuites(n) { return n + (n > 1 ? " enchaînements" : " enchaînement"); }
+
+  // `suitesFichier` vaut null pour un export d'avant le 26/12/2026 : les
+  // enchaînements de l'appareil sont alors gardés, et on le dit.
+  function messageImport(nbActuels, nbFichier, suitesActuelles, suitesFichier) {
+    var avecSuites = suitesFichier !== null && (suitesActuelles > 0 || suitesFichier > 0);
+    return "L'import remplace tous les exercices " + (avecSuites ? "et enchaînements " : "") +
+      "de cet appareil par ceux du fichier.\n\n" +
+      "Sur cet appareil : " + nbExercices(nbActuels) + (avecSuites ? ", " + nbSuites(suitesActuelles) : "") + "\n" +
+      "Dans le fichier : " + nbExercices(nbFichier) + (avecSuites ? ", " + nbSuites(suitesFichier) : "") + "\n\n" +
+      "Ce qui a été créé seulement sur cet appareil sera perdu : exportez-le d'abord pour le garder.\n\n" +
+      (suitesFichier === null && suitesActuelles > 0 ? "Ce fichier ne contient pas d'enchaînement : ceux de cet appareil sont gardés.\n\n" : "") +
       "Importer quand même ?";
   }
 
@@ -430,5 +529,5 @@
     zone.select();
   }
 
-  global.EcranListe = { afficher: afficher };
+  global.EcranListe = { afficher: afficher, apercu: apercu, ICONES: ICONES };
 })(typeof globalThis !== "undefined" ? globalThis : this);
